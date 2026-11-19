@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://diupw5nrnr61q"
-path="res://.godot/imported/dedup_test.glb-4f89b0fe7410860ba6d9d6ad8a695f3b.scn"
+uid="uid://b68w4gdngl4f5"
+path="res://.godot/imported/kobra.glb-05f6e12c9d296d352286f90f0de69c74.scn"
 
 [deps]
 
-source_file="res://tools/dedup_test.glb"
-dest_files=["res://.godot/imported/dedup_test.glb-4f89b0fe7410860ba6d9d6ad8a695f3b.scn"]
+source_file="res://assets/models/sights/kobra.glb"
+dest_files=["res://.godot/imported/kobra.glb-05f6e12c9d296d352286f90f0de69c74.scn"]
 
 [params]
 

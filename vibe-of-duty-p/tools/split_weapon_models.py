@@ -22,6 +22,7 @@ import math
 import os
 import re
 import struct
+import bmesh
 import sys
 import subprocess
 import zipfile
@@ -45,6 +46,7 @@ MATERIALS = {
     "polymer": ((0.08, 0.08, 0.085), 0.0, 0.75),
     "can": ((0.1, 0.1, 0.105), 0.4, 0.55),
     "mag": ((0.62, 0.27, 0.1), 0.0, 0.55),     # bakelite
+    "mag74": ((0.526, 0.365, 0.289), 0.0, 0.82),   # the AK-74 pack's own mag brown (its glb's material_0, sRGB)
     "wood": ((0.45, 0.24, 0.1), 0.0, 0.7),
     "hull": ((0.62, 0.1, 0.08), 0.0, 0.5),
     "brass": ((0.62, 0.46, 0.2), 0.7, 0.35),
@@ -660,7 +662,7 @@ SKF = {  # the Sketchfab-converted GLB the game's GLB came from (the fit's bridg
 # "toggle:LinkRear|LinkFront|Breech", "mag:<name>", "stock:<name>", "foregrip:<name>",
 # "Selector"/"Safety"/... (a named static part), "drop" (the face goes away).
 WEAPONS = {
-    "ak": dict(src=SRC["ak"], travel=0.08, handle_empty=True, roles={
+    "ak": dict(src=SRC["ak"], travel=0.08, handle_empty=True, resid_gate=0.008, variant_strip=("Muzzle", "Brake", "PBS"), roles={
         "body": "body", "bolt": "bolt", "selector": "Selector", "mag release": "MagRelease",
         "mag": "mag:AK_Mag_30", "bullets": "mag:AK_Mag_30", "bullet": "drop"}),
     "pdw": dict(src=None, travel=0.045, handle_empty=True, regroup={
@@ -829,21 +831,60 @@ def rotated_about(obs, pivot_game, axis, degrees, name="rot"):
 
 def assemble_ak(parts, bones):
     bolt_node(parts, 0.08, Gi(bones["bolt"][0]))
+    # the magazine: the pack's own AK-74 mag (its .blend) grafted onto the old mag's spot (no mag variants any
+    # more); its colour is the pack's (the glb's material_0, the texture base - owner)
+    mag_pts = np.array([tuple(v.co) for ob in parts["mag:AK_Mag_30"] for v in ob.data.vertices])
+    mag = graft(donor_part("ak74_mag"), mag_pts, "ak74 mag", rigid=True)
+    remat(mag, "mag74")
+    for ob in parts["mag:AK_Mag_30"]:
+        bpy.data.objects.remove(ob, do_unlink=True)
+    parts.pop("mag:AK_Mag_30")
     mags = group("Mags")
-    head, tail = bones["mag"]
-    mag_node(mags, "AK_Mag_30", Gi(head), parts["mag:AK_Mag_30"])
-    long = stretch_copy(parts["mag:AK_Mag_30"], head, tail - head, 1.32, "AK_Mag_40")
-    n = empty("AK_Mag_40", G(Gi(head)), mags)
-    for i, ob in enumerate(long):
-        attach(ob, n, i)
+    mag_node(mags, "AK74_Mag_30", Gi(bones["mag"][0]), mag)
     brake = variant_group("Muzzle", [("Brake", None), ("PBS", None)])
-    # the devices cover the baked slant, as the blockouts' did over the barrel
-    tube("BrakeBody", [(0.013, 0.53), (0.013, 0.60)], 0.0, 0.045, "steel_light", parent=child_of(brake, "Brake"))
-    tube("BrakeLip", [(0.0145, 0.59), (0.0145, 0.60)], 0.0, 0.045, "steel", parent=child_of(brake, "Brake"))
-    tube("PBSCan", [(0.0175, 0.53), (0.0175, 0.73)], 0.0, 0.045, "steel", parent=child_of(brake, "PBS"))
-    tube("PBSClamp", [(0.0195, 0.525), (0.0195, 0.55)], 0.0, 0.045, "steel_light", parent=child_of(brake, "PBS"))
+    # the devices cover the baked slant, as the blockouts' did over the barrel - ahead of the front sight
+    # block (z 0.525..0.55 on this model): the blockout's targets (0.525) put the can over the sight
+    tube("BrakeBody", [(0.013, 0.555), (0.013, 0.625)], 0.0, 0.045, "steel_light", parent=child_of(brake, "Brake"))
+    tube("BrakeLip", [(0.0145, 0.615), (0.0145, 0.625)], 0.0, 0.045, "steel", parent=child_of(brake, "Brake"))
+    # the PBS: the pack's own can with its clamp grafted over the muzzle
+    can_t = tube("PBSFitCan", [(0.0175, 0.555), (0.0175, 0.755)], 0.0, 0.045, "steel")
+    clamp_t = tube("PBSFitClamp", [(0.0195, 0.555), (0.0195, 0.578)], 0.0, 0.045, "steel")
+    pbs_pts = np.array([tuple(v.co) for ob in (can_t, clamp_t) for v in ob.data.vertices])
+    pbs_obs = graft(donor_part("akmnsb_pbs"), pbs_pts, "akmnsb pbs", rigid=True)
+    remat(pbs_obs, "can")
+    for ob in (can_t, clamp_t):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    pbs = child_of(brake, "PBS")
+    for i, ob in enumerate(pbs_obs):
+        attach(ob, pbs, i)
     keep_root(parts, ["body", "Selector", "MagRelease"])
     empty("Handle", G(Vector((0.0, -0.062, 0.13))))  # no fallback box: the real knob rides the bolt
+
+
+# the kobra graft (owner, 2026-11-20: the EKP-1S-03 pack, Mivoriss57): the model in its own frame (dm: x - the
+# bore, +x the lens end; y - the tube's axis at 0, the mounting plate at +0.235..0.275 with its face at 0.235,
+# the body outboard of the plate up to +0.466; z - up) maps onto the game's axes REFLECTED (the owner: "надо
+# отразить" - as imported the tube sat on the wrong side of the plate, and the map was a mirror, so the normals
+# looked inside out): the plate's face on the receiver's left wall's outer face (x 0.0192), the tube's axis
+# inboard over the bore (game x -0.0043), the body outboard (game x 0.022..0.042), the tube lying ON the dust
+# cover's top (its axis at y 0.1177: the bottom of the tube, 0.101, rests on the cover at 0.100 - the owner's
+# reference shot; the first try at 0.1462 floated 46 mm above it), the sight's front edge at the rear sight block's
+# front face (z 0.16). The map is proper now (the donor's y flips: the determinant +1, the normals look out).
+# The lens and the red reticle are the model's own meshes; the game's window/dot follow them.
+KOBRA_SCALE = 0.1   # the donor's units are dm
+KOBRA_SHIFT = (-0.0043, -0.0095, 0.0787)   # (the plate's face onto the wall, the height, the front edge at the block)
+
+
+def kobra_sight():
+    """The kobra donor turned onto the game's axes, shifted into place: for sights/kobra.glb."""
+    kob = kobra_donor()
+    s = KOBRA_SCALE
+    for ob in kob:
+        me = ob.data
+        M = Matrix(((0, s, 0, KOBRA_SHIFT[0]), (-s, 0, 0, -KOBRA_SHIFT[2]), (0, 0, s, KOBRA_SHIFT[1]),
+                    (0, 0, 0, 1)))
+        me.transform(M)
+    return kob
 
 
 def assemble_pdw(parts, bones):
@@ -1434,6 +1475,174 @@ def game_original(weapon_id, game_path):
     return orig
 
 
+# ------------------------------------------------------------------ donor grafts (parts from other models)
+
+DONOR_BLEND = {   # the packs' own parts (5.x .blend converted to FBX beside the source for the 4.3 tool; the EKP's
+                  # donor is its Sketchfab GLB - sane frame, the FBX's units are a mess)
+    "kobra": ("", "low-poly-ekp-1s-03-kobra-red-dot-sight", "low-poly_ekp-1s-03_kobra_red_dot_sight.glb"),
+    "ak74_mag": ("ak", "low-poly-ak-74", "ak-74-mag.fbx"),
+    "akmnsb_pbs": ("ak", "low-poly-spetsnaz-akmnsb", "AKMNSB_PBS.fbx"),
+}
+_DONOR = {}
+
+
+def donor_part(tag):
+    """A pack part (FBX from its .blend, or a GLB) imported and baked; graft() lines its own frame up."""
+    if tag not in _DONOR:
+        folder, pack, name = DONOR_BLEND[tag]
+        path = os.path.join(ROOT, "models_incoming", folder, pack, "source", name)
+        old = set(bpy.data.objects)
+        if path.lower().endswith(".glb"):
+            bpy.ops.import_scene.gltf(filepath=path)
+        else:
+            bpy.ops.import_scene.fbx(filepath=path)
+        obs = [o for o in bpy.data.objects if o not in old and o.type == "MESH"]
+        bake(obs)
+        for o in list(bpy.data.objects):
+            if o not in old and o not in obs:
+                bpy.data.objects.remove(o, do_unlink=True)
+        _DONOR[tag] = obs
+    return _DONOR[tag]
+
+
+def weld_islands(ob, min_verts=24):
+    """A mesh's welded islands (verts share a position) as new mesh objects; the source stays."""
+    n = len(ob.data.vertices)
+    key2idx = {}
+    vid2key = []
+    for i, v in enumerate(ob.data.vertices):
+        k = (round(v.co.x, 4), round(v.co.y, 4), round(v.co.z, 4))
+        if k not in key2idx:
+            key2idx[k] = len(key2idx)
+        vid2key.append(key2idx[k])
+    m = len(key2idx)
+    adj = [[] for _ in range(m)]
+    for p in ob.data.polygons:
+        ks = [vid2key[v] for v in p.vertices]
+        for i in range(len(ks)):
+            for j in (i - 1, (i + 1) % len(ks)):
+                if ks[j] not in adj[ks[i]]:
+                    adj[ks[i]].append(ks[j])
+    seen = [False] * m
+    out = []
+    for s in range(m):
+        if seen[s]:
+            continue
+        stack, comp = [s], set()
+        seen[s] = True
+        while stack:
+            v = stack.pop()
+            comp.add(v)
+            for w in adj[v]:
+                if not seen[w]:
+                    seen[w] = True
+                    stack.append(w)
+        vs = [v for v in range(n) if vid2key[v] in comp]
+        if len(vs) < min_verts:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.verts.index_update()
+        bm.faces.ensure_lookup_table()
+        for f in list(bm.faces):
+            if not all(v.index in vs for v in f.verts):
+                bm.faces.remove(f)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        me = bpy.data.meshes.new(ob.name + "_i")
+        bm.to_mesh(me)
+        bm.free()
+        if ob.data.materials:
+            me.materials.append(ob.data.materials[0])
+        ob2 = bpy.data.objects.new(ob.name + "_i", me)
+        bpy.context.scene.collection.objects.link(ob2)
+        out.append(ob2)
+    return out
+
+
+def graft(obs, target_pts, tag, rigid=False):
+    """Moves the donor meshes onto the target cloud and bakes the transform. `rigid`: fit_rigid - proper
+    rotations only, a uniform scale; fit_stretch's per-axis fit mirrors near-symmetric parts (a banana
+    magazine) into nonsense."""
+    B = np.array([tuple(v.co) for ob in obs for v in ob.data.vertices])
+    if rigid:
+        # the bounding boxes onto each other over every proper axis turn, the per-axis scale from the spans -
+        # the bbox can't tell the banana's curve sign (both turns score the same), so the nearest-pair residual
+        # picks the turn (as a chooser over these fixed candidates it is stable; the polish would chase the ribs)
+        # Pinned by the boxes' centres, not the vertex means: the donor's vertex density is nothing like the
+        # target's, and a mean pin slides the whole part along its length (the mag sank into the receiver, the
+        # PBS slid back over the front sight)
+        target_span = target_pts.max(axis=0) - target_pts.min(axis=0)
+        target_mid = (target_pts.max(axis=0) + target_pts.min(axis=0)) / 2
+        kd = build_kd(target_pts)
+        best = None
+        for R0 in axis_rotations():
+            B0 = B @ R0.T
+            span = np.maximum(B0.max(axis=0) - B0.min(axis=0), 1e-9)
+            s = target_span / span
+            bmid = (B0.max(axis=0) + B0.min(axis=0)) / 2
+            moved = B0 * s + (target_mid - bmid * s)
+            res = np.array([kd.find(tuple(p))[2] for p in moved])
+            if best is None or res.mean() < best[0]:
+                best = (float(res.mean()), R0, s.copy())
+        _res, R0, s = best
+        B0 = B @ R0.T
+        bmid = (B0.max(axis=0) + B0.min(axis=0)) / 2
+        t = target_mid - bmid * s
+        moved = B0 * s + t
+        res = np.array([kd.find(tuple(p))[2] for p in moved])
+        M = Matrix(((s[0] * R0[0][0], s[0] * R0[0][1], s[0] * R0[0][2], t[0]),
+                    (s[1] * R0[1][0], s[1] * R0[1][1], s[1] * R0[1][2], t[1]),
+                    (s[2] * R0[2][0], s[2] * R0[2][1], s[2] * R0[2][2], t[2]), (0.0, 0.0, 0.0, 1.0)))
+    else:
+        RM, t_vec, res = fit_stretch(target_pts, B)
+        M = RM.to_4x4()
+        M.translation = t_vec
+        res = np.array([build_kd(target_pts).find(tuple(p))[2] for ob in obs for p in
+                        (M @ Vector(v.co) for v in ob.data.vertices)])
+    print("  graft %s: resid mean %.4f  p95 %.4f  max %.4f" % (
+        tag, res.mean(), np.percentile(res, 95), res.max()))
+    for ob in obs:
+        ob.data.transform(M)
+        ob.matrix_world = Matrix.Identity(4)
+    return obs
+
+
+def remat(obs, *keys):
+    """Tool materials over the donor's Sketchfab ones (one per mesh, cycled)."""
+    for i, ob in enumerate(obs):
+        ob.data.materials.clear()
+        ob.data.materials.append(material(keys[i % len(keys)]))
+        for p in ob.data.polygons:
+            p.material_index = 0
+
+
+def kobra_donor():
+    """The EKP-1S-03 pack's sight: the body, the objective's lens (rematted dark - the Sketchfab one is pale),
+    the red reticle cross (its own material stays). The GLB's nodes carry their display transforms - the bake
+    compensates them into the meshes' local transforms, so the meshes are detached and flattened after it."""
+    obs = donor_part("kobra")
+    for ob in obs:
+        ob.parent = None
+        ob.matrix_world = Matrix.Identity(4)
+    body = max(obs, key=lambda o: len(o.data.vertices))
+    for ob in obs:
+        if "lens" in ob.name:
+            ob.name = "Lens"   # SightModels._kobra hangs its fading glass on the node's name (WeaponView)
+            remat([ob], "steel_dark")
+        elif "crosshair" in ob.name:
+            ob.name = "Reticle"   # SightModels._kobra hangs the unshaded red on it (the skin spares it, so
+            # the see-through cut does not erase the cross)
+        elif ob is not body:
+            continue  # the reticle cross: the pack's own red
+        else:
+            remat([ob], "black")
+    pts = np.array([tuple(v.co) for ob in obs for v in ob.data.vertices])
+    print("  kobra donor: %d meshes %d verts  x %+.3f..%+.3f  y %+.3f..%+.3f  z %+.3f..%+.3f" % (
+        len(obs), len(pts), pts[:, 0].min(), pts[:, 0].max(), pts[:, 1].min(), pts[:, 1].max(),
+        pts[:, 2].min(), pts[:, 2].max()))
+    return obs
+
+
 def dedupe_glb(path):
     """Blender suffixes repeated node names (the second Muzzle becomes Muzzle.001); Godot wants the plain names
     back (the DB's variant paths) and allows duplicates in different parents. Strips a suffix when the stripped
@@ -1469,6 +1678,16 @@ def dedupe_glb(path):
         f.write(data[20 + jlen:])
 
 
+def under_named(ob, names):
+    """Is the object under an empty whose name (Blender suffixes off) is one of `names`?"""
+    p = ob.parent
+    while p:
+        if p.type == "EMPTY" and p.name.split(".")[0] in names:
+            return True
+        p = p.parent
+    return False
+
+
 def build(weapon_id):
     cfg = WEAPONS[weapon_id]
     print("[%s]" % weapon_id)
@@ -1502,6 +1721,14 @@ def build(weapon_id):
         bpy.ops.import_scene.gltf(filepath=game_original(weapon_id, game_path))
         game_obs = [o for o in bpy.data.objects if o.type == "MESH" and o.users_scene]
         bake(game_obs)
+        # a committed build carries its own variant parts: the muzzle devices are rebuilt fresh (and would
+        # smear the fit's residual), the old magazine's bits would wander into the small roles - its meshes
+        # stay only as the mag graft's target
+        for ob in [o for o in game_obs if under_named(o, cfg.get("variant_strip", ()))]:
+            bpy.data.objects.remove(ob, do_unlink=True)
+            game_obs.remove(ob)
+        mag_obs = [o for o in game_obs if o.parent and o.parent.type == "EMPTY" and
+                   o.parent.name.split(".")[0].startswith("AK_Mag_30")]
         A = np.array([tuple(v.co) for ob in game_obs for v in ob.data.vertices])
 
         RM = t_vec = None
@@ -1546,7 +1773,10 @@ def build(weapon_id):
         if np.percentile(res0, 95) > cfg.get("resid_gate", 0.0025):
             sys.exit("  vertex resid too loose - aborting")
         bones = bone_map(frames, RM, t_vec)
-        parts = split_by_bones(game_obs, kd, src_bones, cfg["roles"])
+        parts = split_by_bones([ob for ob in game_obs if ob not in mag_obs], kd, src_bones, cfg["roles"])
+        for role in set(cfg["roles"].values()):   # the old mag's meshes: only the mag graft's target
+            if role.startswith("mag:") and mag_obs:
+                parts[role] = mag_obs
     else:
         bpy.ops.import_scene.gltf(filepath=game_original(weapon_id, game_path))
         game_obs = [o for o in bpy.data.objects if o.type == "MESH" and o.users_scene]
@@ -1560,6 +1790,26 @@ def build(weapon_id):
     part_boxes(parts)
     ASSEMBLE[weapon_id](parts, bones)
     parts_leftover(parts)
+
+    if weapon_id == "ak":   # the kobra rides in its own little GLB (SightModels loads it)
+        kob = kobra_sight()
+        pts = np.array([tuple(v.co) for ob in kob for v in ob.data.vertices])
+        lo, hi = Gi(Vector(pts.min(axis=0))), Gi(Vector(pts.max(axis=0)))
+        print("  kobra game bounds x %+.3f..%+.3f  y %+.3f..%+.3f  z %+.3f..%+.3f" % (
+            lo.x, hi.x, lo.y, hi.y, lo.z, hi.z))
+        sight_path = os.path.join(ROOT, "vibe-of-duty-p", "assets", "models", "sights", "kobra.glb")
+        os.makedirs(os.path.dirname(sight_path), exist_ok=True)
+        for ob in bpy.context.scene.objects:
+            ob.select_set(False)
+        for ob in kob:
+            ob.select_set(True)
+        bpy.context.view_layer.objects.active = kob[0]
+        bpy.ops.export_scene.gltf(filepath=sight_path, export_format="GLB", use_selection=True,
+                                  export_apply=True, export_yup=True, export_extras=True, export_cameras=False,
+                                  export_lights=False, export_animations=False)
+        print("  wrote %s" % sight_path)
+        for ob in kob:
+            bpy.data.objects.remove(ob, do_unlink=True)
 
     # everything but the tree goes; the GLB out
     for ob in list(bpy.data.objects):

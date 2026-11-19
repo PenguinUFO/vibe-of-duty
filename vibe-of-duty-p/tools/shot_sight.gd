@@ -3,7 +3,7 @@ extends Node
 ## Godot_v4.7.2.exe --path vibe-of-duty-p res://tools/run_tool.tscn -- --tool=shot_sight   (SHOT_CASE=pdw_compm: only that case)
 
 const CASES := {  # name -> [weapon index, modules, the optic's middle in prefab space]
-	"ak_kobra": [0, ["ak.sight.kobra"], Vector3(0.0, 0.12, 0.06)],
+	"ak_kobra": [0, ["ak.sight.kobra"], Vector3(-0.0043, 0.116, 0.02)],
 	"pdw_compm": [1, ["pdw.sight.compm"], Vector3(0.0, 0.09, 0.0)],
 	"acr_acog": [3, ["acr.sight.acog"], Vector3(0.0, 0.115, 0.0)],
 	"acr_compm": [3, ["acr.sight.compm"], Vector3(0.0, 0.115, 0.0)],

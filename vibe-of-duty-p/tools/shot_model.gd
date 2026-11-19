@@ -5,7 +5,10 @@ extends Node
 
 const CASES := {  # name -> [weapon index, modules, bolt pulled back 0..1, a break-open's reload progress, loading shells]
 	"ak": [0, []],
-	"ak_rpk40": [0, ["ak.mag.rpk40"]],
+	"ak_kobra": [0, ["ak.sight.kobra"]],
+	"ak_kobra_r": [0, ["ak.sight.kobra"]],
+	"ak_kobra_f": [0, ["ak.sight.kobra"]],
+	"ak_kobra_fp": [0, ["ak.sight.kobra"]],
 	"ak_bolt": [0, [], 1.0],
 	"ak_bolt_r": [0, [], 1.0],
 	"ak_brake": [0, ["ak.muzzle.brake"]],

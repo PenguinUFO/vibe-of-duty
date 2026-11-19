@@ -1,4 +1,4 @@
-class_name SightModels
+﻿class_name SightModels
 extends RefCounted
 ## Blockout models of the optics a gun can carry (WeaponDef.sight), built in code and put on the gun's model by
 ## WeaponView. Prefab space as in tools/make_ak_blockout.py: the barrel to +Z, +Y up, +X the shooter's left (the AK's
@@ -12,6 +12,7 @@ extends RefCounted
 ## wherever the eye is, and is seen only through the window.
 
 const AIMPOINT := preload("res://assets/models/aimpoint/aimpoint.glb")
+const KOBRA := preload("res://assets/models/sights/kobra.glb")
 const DOT_RADIUS := 0.0012  # the dot sphere's own radius (WeaponView scales it to dot_share)
 const LENS_CLEAR := 0.07  # the window's glass at full aim: a hint of a tint
 ## The windows' share of the screen's height at full aim (WeaponView._ads_pos), as in the screenshots: a red dot small,
@@ -44,77 +45,47 @@ static func build(sight: String) -> Node3D:
 	return null
 
 
-## Kobra EKP-1S-03 red dot on its AK side mount (owner, 2026-10-26: after photos, detailed, not a box). Life size,
-## 135 mm long. The mount: a plate on the receiver's left with a window, three screws and the clamp lever under it, a
-## rolled top edge and a deck over the dust cover; the sight's foot on the deck. The sight: in front the hood - an
-## arch over straight sides, the round window (r 14.5 mm, amber glass, its bezel); behind it the low body with a
-## trough on top for the line of sight between a round ridge on the left and a wall on the right (the battery cap on
-## it). On the right: the side panel (four screws, the reticle lever, a button) and the toothed brightness wheel at the
-## back; on the hood's left a slotted knob. The dot is on the aim line (0, 0.15) just behind the glass, so at full aim
-## it is at screen centre; the ridge and the wall stay out of the window from the eye.
+## Kobra EKP-1S-03 red dot on its AK side mount (owner, 2026-11-20: the EKP-1S-03 pack, Mivoriss57 CC BY;
+## tools/split_weapon_models.py turns its GLB onto the game's axes into assets/models/sights/kobra.glb: the
+## mount face on the receiver's left wall behind the rear sight block, the tube's axis on the aim line, the
+## sight hanging over the receiver's rear third). The model has its own lens (rematted dark) and red reticle
+## cross; the game adds the see-through window at the rear aperture's plane and the dot on the aim line.
 static func _kobra() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Sight_Kobra"
-	var steel := _material(Color(0.13, 0.13, 0.14), 0.55, 0.45)
-	var steel_light := _material(Color(0.24, 0.24, 0.25), 0.6, 0.4)
-	var hole := _material(Color(0.03, 0.03, 0.035), 0.2, 0.8)
-	var paint := _material(Color(0.085, 0.085, 0.09), 0.2, 0.6)
-	paint.resource_name = "polymer"  # WeaponSkin: the paint's fine grit, not the steel's mottle
-	var c := Vector2(0.0, 0.15)  # the window's centre: the aim line
-	# The mount: the plate on the receiver's left (prefab +x), its window between the posts, the deck over the cover.
-	_box(root, Vector3(0.028, 0.07, -0.004), Vector3(0.035, 0.108, 0.094), steel)    # plate, top bar
-	_box(root, Vector3(0.028, 0.015, -0.004), Vector3(0.035, 0.028, 0.094), steel)   # bottom bar
-	_box(root, Vector3(0.028, 0.028, -0.004), Vector3(0.035, 0.07, 0.012), steel)    # rear post
-	_box(root, Vector3(0.028, 0.028, 0.078), Vector3(0.035, 0.07, 0.094), steel)     # front post
-	_box(root, Vector3(0.0295, 0.04, 0.03), Vector3(0.0325, 0.07, 0.06), steel)      # a rib across the window
-	for z in [0.018, 0.045, 0.072]:
-		_tube(root, 0.0052, 0.0016, Vector3(0.0352, 0.089, z), hole, Vector3.RIGHT)  # screw recess
-		_tube(root, 0.0034, 0.0024, Vector3(0.0352, 0.089, z), steel_light, Vector3.RIGHT)
-	_tube(root, 0.0068, 0.098, Vector3(0.0315, 0.112, 0.045), steel)                 # rolled top edge
-	_box(root, Vector3(-0.02, 0.108, 0.0), Vector3(0.03, 0.118, 0.09), steel)        # deck over the dust cover
-	_box(root, Vector3(-0.014, 0.118, 0.008), Vector3(0.014, 0.122, 0.082), steel)   # the sight's foot
-	_tube(root, 0.0042, 0.008, Vector3(0.038, 0.014, 0.086), steel_light, Vector3.RIGHT)  # clamp lever: pivot,
-	_box(root, Vector3(0.0355, 0.008, -0.012), Vector3(0.0395, 0.0135, 0.09), steel_light)  # bar,
-	_box(root, Vector3(0.0355, 0.0065, -0.024), Vector3(0.05, 0.0135, -0.012), steel_light)  # bent-out tip
-	# The hood: an arch over straight sides, the window through it; the bezel round the window in front.
-	_prism(root, _arch(c, 0.02, 0.122, 40), 0.085, 0.125, paint, _arch(c, 0.0, 0.0, 40, 0.0145))
-	_prism(root, _arch(c, 0.0, 0.0, 40, 0.0172), 0.125, 0.1275, paint, _arch(c, 0.0, 0.0, 40, 0.0145))
-	for x in [0.0202, -0.0202]:
-		for z in [0.093, 0.117]:
-			_tube(root, 0.0014, 0.0012, Vector3(x, 0.127, z), steel_light, Vector3.RIGHT)
-	_tube(root, 0.0085, 0.005, Vector3(0.0225, 0.134, 0.104), paint, Vector3.RIGHT)  # slotted knob, left
-	_box(root, Vector3(0.0248, 0.1295, 0.1032), Vector3(0.0254, 0.1385, 0.1048), hole)
-	# The body behind it, low, and the trough on top: the round ridge on the left, the wall on the right. All of them
-	# over 15 mm from the aim line - wider than the window (14.5 mm), so they stay out of it from any eye.
-	_prism(root, PackedVector2Array([Vector2(-0.018, 0.122), Vector2(0.018, 0.122), Vector2(0.018, 0.131),
-			Vector2(0.015, 0.134), Vector2(-0.015, 0.134), Vector2(-0.018, 0.131)]), 0.0, 0.085, paint)
-	_tube(root, 0.0055, 0.085, Vector3(0.0145, 0.1355, 0.0425), paint)
-	_prism(root, PackedVector2Array([Vector2(-0.019, 0.13), Vector2(-0.014, 0.13), Vector2(-0.014, 0.141),
-			Vector2(-0.017, 0.141), Vector2(-0.019, 0.139)]), 0.0, 0.085, paint)
-	_tube(root, 0.004, 0.003, Vector3(-0.0165, 0.1425, 0.016), steel, Vector3.UP)     # battery cap
-	_box(root, Vector3(-0.0195, 0.1395, 0.0225), Vector3(-0.017, 0.142, 0.029), steel)  # its catch
-	# The right side: the panel with its screws, lever and button; the brightness wheel at the back.
-	_box(root, Vector3(-0.0198, 0.1235, 0.03), Vector3(-0.0188, 0.1415, 0.078), paint)
-	for y in [0.1255, 0.1395]:
-		for z in [0.033, 0.075]:
-			_tube(root, 0.0011, 0.001, Vector3(-0.0201, y, z), steel_light, Vector3.RIGHT)
-	_box_turned(root, Vector3(-0.0205, 0.1325, 0.06), Vector3(0.0025, 0.0028, 0.012), steel_light,
-			Vector3(deg_to_rad(-30.0), 0.0, 0.0))                                   # reticle lever
-	_tube(root, 0.0022, 0.0022, Vector3(-0.0204, 0.1325, 0.042), steel_light, Vector3.RIGHT)  # button
-	_tube(root, 0.0092, 0.005, Vector3(-0.0215, 0.132, 0.013), paint, Vector3.RIGHT)  # brightness wheel
-	for i in 16:
-		var angle := TAU * i / 16.0
-		_box_turned(root, Vector3(-0.0215, 0.132 + cos(angle) * 0.0094, 0.013 + sin(angle) * 0.0094),
-				Vector3(0.005, 0.0022, 0.0022), paint, Vector3(-angle, 0.0, 0.0))
-	_tube(root, 0.0035, 0.0012, Vector3(-0.0242, 0.132, 0.013), steel_light, Vector3.RIGHT)
-	var glass := StandardMaterial3D.new()
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color = Color(0.95, 0.62, 0.12, 0.16)  # the amber coat
-	glass.roughness = 0.05
-	glass.metallic_specular = 1.0
-	_disc(root, 0.0145, Vector3(c.x, c.y, 0.112), glass, Vector3.BACK)
-	_dot(root, Color(1.0, 0.16, 0.08), 0.0845, c, 0.0145, 0.035)
-	_window(root, 0.085, c, 0.0145, DOT_WINDOW)
+	var model: Node3D = KOBRA.instantiate()
+	root.add_child(model)
+	# The aim line runs through the reticle cross's CENTRE (0.116 - the cross sits 1.8 mm under the tube's
+	# axis, the pack's quirk; the axis itself is 0.1177, the tube resting on the dust cover's top): the
+	# window disc and the dot are concentric with the cross. The eye rides the line at ADS.
+	var c := Vector2(-0.0043, 0.116)
+	_dot(root, Color(1.0, 0.16, 0.08), 0.1366, c, 0.0096, 0.035)  # 3 mm behind the reticle's plane
+	# The window's plane at z 0.005, not at the aperture's 0.0222: the reticle housing's rear plate (the
+	# wall at z 0.0074..0.012, its top edge at up 0.117) stands IN FRONT of the aperture and the cut spares
+	# everything in front of the plane (weapon_skin.gdshader: s < 1.0) - with the plane behind the wall the
+	# bore's lower half stayed black for good. From 0.005 the plate is behind the window and the cut opens
+	# it down to the disc's rim; the world shows from up 0.107 to the housing's top (0.132), the cross and
+	# the dot ride the line inside.
+	_window(root, 0.005, c, 0.0096, DOT_WINDOW)
+	# The model's own glass (the node "Lens", named so in the tool): opaque steel_dark by default - through
+	# it the world is a black-out. The fading glass over it clears at full aim (WeaponView._cut_window).
+	var lens := model.get_node_or_null("Lens") as MeshInstance3D
+	if lens:
+		var glass := StandardMaterial3D.new()
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.albedo_color = Color(0.05, 0.07, 0.1)
+		glass.metallic = 0.9
+		glass.roughness = 0.08
+		lens.material_override = glass
+		lens.reparent(root)   # WeaponView looks the fading glass up among the optic root's own children
+	# The pack's red cross: unshaded, so WeaponSkin skips it and the see-through cut (which erases everything
+	# behind the window's plane) does not erase the reticle with the tube.
+	var reticle := model.get_node_or_null("Reticle") as MeshInstance3D
+	if reticle:
+		var red := StandardMaterial3D.new()
+		red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		red.albedo_color = Color(0.85, 0.05, 0.02)
+		reticle.material_override = red
 	return root
 
 

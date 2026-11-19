@@ -21,8 +21,11 @@ const LUGER_SIGHT_AHEAD := 0.0
 ## variant (model_variants, merged into the base's); a muzzle that moved. A key ending in "_add" adds to the property
 ## (after every module's plain keys are set).
 const MODULE_GEOMETRY := {
-	"ak.sight.kobra": {"sight": "kobra", "rear_sight": Vector3(0.0, 0.15, 0.0),
-			"front_sight": Vector3(0.0, 0.15, 0.1), "eye_relief": 0.22},
+	# The EKP-1S-03 on its AK side mount (the pack's model): the aim line through the reticle cross's centre
+	# (-0.0043, 0.116 — the cross is 1.8 mm under the tube's axis, the pack's quirk; the tube's axis 0.1177,
+	# the tube rests on the dust cover's top). The eye rides the line at ADS, the window's plane at z 0.0222.
+	"ak.sight.kobra": {"sight": "kobra", "rear_sight": Vector3(-0.0043, 0.116, 0.0222),
+			"front_sight": Vector3(-0.0043, 0.116, 0.1222), "eye_relief": 0.1462},
 	"ak.sight.pso": {"sight": "pso", "scope": true, "rear_sight": Vector3(0.035, 0.155, -0.16),
 			"front_sight": Vector3(0.035, 0.155, 0.24), "eye_relief": 0.06},
 	# The ACOG on the ACR's rail, its axis 36 mm over it; the irons folded under it. The eye 6 cm behind the eyepiece
@@ -54,10 +57,9 @@ const MODULE_GEOMETRY := {
 			"model_variants": {"Sights": "Down", "FrontSight": "Off"},  # the post showed at the 4x view's bottom
 			"rear_sight": Vector3(0.0, 0.1256, 0.055), "front_sight": Vector3(0.0, 0.1256, 0.18), "eye_relief": 0.06},
 	"pdw.stock.folded": {"model_variants": {"Stock": "Folded"}},
-	"ak.mag.rpk40": {"model_variants": {"Mags": "AK_Mag_40"}},
 	"acr.mag.40": {"model_variants": {"Mags": "ACR_Mag_40"}},
-	"ak.muzzle.brake": {"model_variants": {"Muzzle": "Brake"}, "muzzle": Vector3(0.0, 0.045, 0.6)},
-	"ak.suppressor.on": {"model_variants": {"Muzzle": "PBS"}, "muzzle": Vector3(0.0, 0.045, 0.73),
+	"ak.muzzle.brake": {"model_variants": {"Muzzle": "Brake"}, "muzzle": Vector3(0.0, 0.045, 0.625)},
+	"ak.suppressor.on": {"model_variants": {"Muzzle": "PBS"}, "muzzle": Vector3(0.0, 0.045, 0.755),
 			"sound_shot": "shot_suppressed"},
 	"luger.mag.32": {"model_variants": {"Mags": "Luger_Mag_32"}},
 	"luger.stock.board": {"model_variants": {"Stock": "Board"}, "eye_relief": 0.3 + LUGER_SIGHT_AHEAD * LUGER_SCALE},  # the cheek on the board
@@ -403,7 +405,7 @@ static func _build_geometry() -> void:
 	rifle.id = "ak"
 	rifle.display_name = "Хрюкашников"
 	rifle.scene_path = "res://assets/models/ak/ak.glb"  # TastyTony, Docs/MODELS.md; was res://prefabs/weapons/ak_blockout.tscn (tools/make_ak_blockout.py)
-	rifle.model_variants = {"Muzzle": "Slant", "Mags": "AK_Mag_30"}
+	rifle.model_variants = {"Muzzle": "Slant", "Mags": "AK74_Mag_30"}
 	rifle.muzzle = Vector3(0.0, 0.045, 0.565)
 	rifle.rear_sight = Vector3(0.0, 0.0995, 0.124)  # the rear leaf's tops (the post's tip flush with them; the model's post is lower)
 	rifle.front_sight = Vector3(0.0, 0.094, 0.544)  # the front post's tip
