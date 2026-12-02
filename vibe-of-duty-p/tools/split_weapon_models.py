@@ -1,4 +1,4 @@
-﻿"""Splits the new weapon models (Docs/MODELS.md) into the parts WeaponView animates.
+"""Splits the new weapon models (Docs/MODELS.md) into the parts WeaponView animates.
 
 Run (Blender 4.3; FBX import breaks in 5.2 on lights, Docs/MODELS.md), from the repo root:
   "C:\\Program Files\\Blender Foundation\\Blender 4.3\\blender.exe" --background ^
@@ -34,7 +34,7 @@ from mathutils import kdtree
 
 ARGS = [a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []) if not a.startswith("--")]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the repo root
-CACHE = os.path.join(os.environ.get("TEMP", "/tmp"), "vibe_split_src")
+CACHE = os.path.join(ROOT, "vibe-of-duty-p", "tools", "placement", ".cache")
 TAU = math.tau
 
 # The blockouts' materials (tools/make_*_blockout.py): names WeaponSkin reads (metal/polymer/wood).
@@ -638,7 +638,6 @@ SRC = {  # weapon id -> (models_incoming folder, zip, the file inside)
     "val": ("val", "low-poly-as-val.zip", "source/AS VAL.fbx"),
     "mk14": ("mk14", "low-poly-mk14-ebr.zip", "source/M14 EBR.fbx"),
     "mp7": ("mp7", "low-poly-hk-mp7.zip", "source/HK MP7.fbx"),
-    "p90": ("p90", "low-poly-fn-p90.zip", "source/FN P90.fbx"),
     "winchester": ("winchester", "low-poly-winchester-1887.zip", "source/Winchester 1887.fbx"),
     "m16": ("m16", "low-poly-m16.zip", "source/M16A1.fbx"),
 }
@@ -651,7 +650,6 @@ SKF = {  # the Sketchfab-converted GLB the game's GLB came from (the fit's bridg
     "val": ("val", "low-poly_as_val.glb"),
     "mk14": ("mk14", "low-poly_mk14_ebr.glb"),
     "mp7": ("mp7", "low-poly_hk_mp7.glb"),
-    "p90": ("p90", "low-poly_fn_p90.glb"),
     "winchester": ("winchester", "low-poly_winchester_1887.glb"),
     "m16": ("m16", "low-poly_m16.glb"),
 }
@@ -695,10 +693,6 @@ WEAPONS = {
         "mag": "mag:Mk14_Mag_20", "bullets": "mag:Mk14_Mag_20", "bullet": "drop",
         "boltrelease": "BoltRelease", "magrelease": "MagRelease", "safety": "Safety",
         "selector": "Selector", "stock": "body", "moving thing": "body"}),
-    "p90": dict(src=SRC["p90"], travel=0.08, roles={
-        "body": "body", "charginghandle": "handle", "bolt": "bolt",
-        "mag": "mag:P90_Mag_50", "bullets": "mag:P90_Mag_50", "bullet": "drop",
-        "selector": "Selector", "magrelease": "MagRelease"}),
     "aug": dict(src=SRC["aug"], travel=0.08, roles={
         "body": "body", "charginghandle": "handle", "bolt": "bolt",
         "mag": "mag:AUG_Mag_30", "bullet": "drop", "magrelease": "MagRelease",
@@ -830,60 +824,108 @@ def rotated_about(obs, pivot_game, axis, degrees, name="rot"):
 
 
 def assemble_ak(parts, bones):
+    place = placement_deltas("ak")
     bolt_node(parts, 0.08, Gi(bones["bolt"][0]))
     # the magazine: the pack's own AK-74 mag (its .blend) grafted onto the old mag's spot (no mag variants any
     # more); its colour is the pack's (the glb's material_0, the texture base - owner)
     mag_pts = np.array([tuple(v.co) for ob in parts["mag:AK_Mag_30"] for v in ob.data.vertices])
     mag = graft(donor_part("ak74_mag"), mag_pts, "ak74 mag", rigid=True)
     remat(mag, "mag74")
+    shift_by(mag, place.get("mag"))
     for ob in parts["mag:AK_Mag_30"]:
         bpy.data.objects.remove(ob, do_unlink=True)
     parts.pop("mag:AK_Mag_30")
     mags = group("Mags")
-    mag_node(mags, "AK74_Mag_30", Gi(bones["mag"][0]), mag)
+    stamp_map(mag_node(mags, "AK74_Mag_30", Gi(bones["mag"][0]), mag), place.get("mag"))
     brake = variant_group("Muzzle", [("Brake", None), ("PBS", None)])
     # the devices cover the baked slant, as the blockouts' did over the barrel - ahead of the front sight
     # block (z 0.525..0.55 on this model): the blockout's targets (0.525) put the can over the sight
-    tube("BrakeBody", [(0.013, 0.555), (0.013, 0.625)], 0.0, 0.045, "steel_light", parent=child_of(brake, "Brake"))
-    tube("BrakeLip", [(0.0145, 0.615), (0.0145, 0.625)], 0.0, 0.045, "steel", parent=child_of(brake, "Brake"))
+    brake_body = tube("BrakeBody", [(0.013, 0.555), (0.013, 0.625)], 0.0, 0.045, "steel_light",
+                      parent=child_of(brake, "Brake"))
+    brake_lip = tube("BrakeLip", [(0.0145, 0.615), (0.0145, 0.625)], 0.0, 0.045, "steel",
+                     parent=child_of(brake, "Brake"))
+    shift_by([brake_body, brake_lip], place.get("brake"))
+    stamp_map(child_of(brake, "Brake"), place.get("brake"))
     # the PBS: the pack's own can with its clamp grafted over the muzzle
     can_t = tube("PBSFitCan", [(0.0175, 0.555), (0.0175, 0.755)], 0.0, 0.045, "steel")
     clamp_t = tube("PBSFitClamp", [(0.0195, 0.555), (0.0195, 0.578)], 0.0, 0.045, "steel")
     pbs_pts = np.array([tuple(v.co) for ob in (can_t, clamp_t) for v in ob.data.vertices])
     pbs_obs = graft(donor_part("akmnsb_pbs"), pbs_pts, "akmnsb pbs", rigid=True)
     remat(pbs_obs, "can")
+    shift_by(pbs_obs, place.get("pbs"))
     for ob in (can_t, clamp_t):
         bpy.data.objects.remove(ob, do_unlink=True)
     pbs = child_of(brake, "PBS")
     for i, ob in enumerate(pbs_obs):
         attach(ob, pbs, i)
+    stamp_map(pbs, place.get("pbs"))
     keep_root(parts, ["body", "Selector", "MagRelease"])
     empty("Handle", G(Vector((0.0, -0.062, 0.13))))  # no fallback box: the real knob rides the bolt
 
 
-# the kobra graft (owner, 2026-11-20: the EKP-1S-03 pack, Mivoriss57): the model in its own frame (dm: x - the
-# bore, +x the lens end; y - the tube's axis at 0, the mounting plate at +0.235..0.275 with its face at 0.235,
-# the body outboard of the plate up to +0.466; z - up) maps onto the game's axes REFLECTED (the owner: "надо
-# отразить" - as imported the tube sat on the wrong side of the plate, and the map was a mirror, so the normals
-# looked inside out): the plate's face on the receiver's left wall's outer face (x 0.0192), the tube's axis
-# inboard over the bore (game x -0.0043), the body outboard (game x 0.022..0.042), the tube lying ON the dust
-# cover's top (its axis at y 0.1177: the bottom of the tube, 0.101, rests on the cover at 0.100 - the owner's
-# reference shot; the first try at 0.1462 floated 46 mm above it), the sight's front edge at the rear sight block's
-# front face (z 0.16). The map is proper now (the donor's y flips: the determinant +1, the normals look out).
-# The lens and the red reticle are the model's own meshes; the game's window/dot follow them.
+# the kobra graft (owner, 2026-11-20: the AN-94 pack's cobra.glb - "ровно поставь... как на скринах"): the donor
+# in its own frame (dm: x - the bore, the hood's ring at -x (the ring's aperture y -0.143..+0.129, z 1.349..1.658),
+# the windage block at +x; y - the mount truss out on +y (0.17..0.35, its bottom z 0.483); z - up, the head at
+# 1.30..1.86) maps onto the game's axes with the head's bottom ON the dust cover's top (y 0.100), centred over the
+# bore, the hood's front at z 0.1775 (the head's rear face at 0.0426). The map is a MIRROR (the donor is authored
+# front-left-handed: with the mount on the game's left and the hood forward no proper map exists - the old EKP
+# donor was authored front at +x, this one at -x): the winding flips with it, so the faces are reversed after the
+# transform and the normals look out again. No separate glass or reticle in the model (one mesh, five near-black
+# materials): the game's window and dot cover the optics.
 KOBRA_SCALE = 0.1   # the donor's units are dm
-KOBRA_SHIFT = (-0.0043, -0.0095, 0.0787)   # (the plate's face onto the wall, the height, the front edge at the block)
+KOBRA_SHIFT = (0.003, -0.030, 0.020)   # the game pos (x, y, z) of the donor's origin: the truss just off the
+# left wall's outer face (its inboard edge 0.020 against the wall's 0.0192), the head's bottom on the cover, the
+# hood's front at 0.1775
 
 
-def kobra_sight():
-    """The kobra donor turned onto the game's axes, shifted into place: for sights/kobra.glb."""
+def kobra_sight(place=None):
+    """The cobra donor turned onto the game's axes (Blender rows: y - the game's -z), shifted into place:
+    for sights/kobra.glb. `place` - the owner's placement map (game axes: mathutils rows + Vector) from
+    the placement scene, composed on top. The aim numbers (the window on the head's rear face, the dot
+    before the model's glass, the aim line for WeaponDB) are stamped into the glb's extras - SightModels
+    and WeaponDB read them off the model, so a re-placement carries them along."""
     kob = kobra_donor()
     s = KOBRA_SCALE
+    sh = KOBRA_SHIFT
+    M = Matrix(((0, s, 0, sh[0]), (s, 0, 0, -sh[2]), (0, 0, s, sh[1]),
+                (0, 0, 0, 1)))
+    if place:
+        M = place_matrix(place) @ M
+
+    def placed(x, y, z):
+        """An aim constant of the old bake (game axes) through the owner's placement map."""
+        if not place:
+            return Vector((x, y, z))
+        return place[0] @ Vector((x, y, z)) + Vector(place[1])
+
+    rear = placed(0.0023, 0.1280, 0.0410)    # the window's centre (x, y) - the aim line through it
+    front = placed(0.0023, 0.1280, 0.1420)   # the dot: 3 mm before the model's glass, on the aim line
     for ob in kob:
-        me = ob.data
-        M = Matrix(((0, s, 0, KOBRA_SHIFT[0]), (-s, 0, 0, -KOBRA_SHIFT[2]), (0, 0, s, KOBRA_SHIFT[1]),
-                    (0, 0, 0, 1)))
-        me.transform(M)
+        ob.data.transform(M)
+    zmax = max(-v.co.y for ob in kob for v in ob.data.vertices)   # the head's rear face (game z), mapped
+    rear.z = zmax - 0.0016   # the window's plane a whisker this side of the face (the eye's side, as 0.041 was)
+    # The aim line's front reference stays AHEAD of the rear along the weapon's muzzle (+z, the DB's prefab
+    # convention), the old spacing 0.1 - the mirrored model's own z runs the other way, the dot's point alone.
+    aim_front = Vector((rear.x, rear.y, rear.z + 0.1))
+    geo = {"rear_sight": [round(rear.x, 4), round(rear.y, 4), round(rear.z, 4)],
+           "front_sight": [round(aim_front.x, 4), round(aim_front.y, 4), round(aim_front.z, 4)],
+           "eye_relief": 0.1462,
+           "window_z": round(rear.z, 4), "cx": round(rear.x, 4), "cy": round(rear.y, 4),
+           "r": 0.0136, "window_share": 0.2, "dot_z": round(front.z, 4), "dot_share": 0.035}
+    for ob in kob:
+        ob["kobra_geo"] = geo
+        stamp_map(ob, place)
+    print("  kobra aim: rear (%.4f, %.4f, %.4f)  front (%.4f, %.4f, %.4f)  dot z %.4f" % (
+        rear.x, rear.y, rear.z, aim_front.x, aim_front.y, aim_front.z, front.z))
+    if M.determinant() < 0:
+        # the mirror flipped the winding: turn every face back, the normals look out again
+        for ob in kob:
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+            bm.normal_update()
+            bm.to_mesh(ob.data)
+            bm.free()
     return kob
 
 
@@ -1098,21 +1140,6 @@ def assemble_mk14(parts, bones):
     variant_group("Sights", [("Up", inside), ("Down", shifted(inside, 0.0, -0.022, "SightDown"))])
     variant_group("FrontSight", [("On", front_inside), ("Off", None)])
     keep_root(parts, ["body", "BoltRelease", "MagRelease", "Safety", "Selector"])
-
-
-def assemble_p90(parts, bones):
-    bolt_node(parts, 0.08, Gi(bones["bolt"][0]))
-    handle = empty("Handle", G(Gi(bones["charginghandle"][0])))
-    for i, ob in enumerate(parts["handle"]):
-        attach(ob, handle, i)
-    mags = group("Mags")
-    mag_node(mags, "P90_Mag_50", Vector((0.0, 0.0361, 0.0825)), parts["mag:P90_Mag_50"])
-    muzzle = variant_group("Muzzle", [("Hider", None), ("Can", None)])
-    can = child_of(muzzle, "Can")
-    tube("CanMount", [(0.0178, 0.144), (0.0178, 0.166)], 0.0, 0.0209, "steel", parent=can)
-    tube("CanTube", [(0.0175, 0.166), (0.0175, 0.315)], 0.0, 0.0209, "can", parent=can)
-    tube("CanCap", [(0.0175, 0.315), (0.0155, 0.318)], 0.0, 0.0209, "steel", parent=can)
-    keep_root(parts, ["body", "Selector", "MagRelease"])
 
 
 def assemble_aug(parts, bones):
@@ -1416,7 +1443,7 @@ def assemble_striker(parts, bones):
 ASSEMBLE = {
     "ak": assemble_ak, "pdw": assemble_pdw, "luger": assemble_luger, "mp7": assemble_mp7,
     "contender": assemble_contender, "winchester": assemble_winchester, "mk14": assemble_mk14,
-    "p90": assemble_p90, "aug": assemble_aug, "m16": assemble_m16, "groza": assemble_groza,
+    "aug": assemble_aug, "m16": assemble_m16, "groza": assemble_groza,
     "val": assemble_val, "striker": assemble_striker,
 }
 
@@ -1465,21 +1492,56 @@ def vertex_materials(obs):
 
 
 def game_original(weapon_id, game_path):
-    """The committed GLB: a rebuild must never take the build's own output as its input."""
-    orig = os.path.join(CACHE, "%s_orig.glb" % weapon_id)
+    """The committed original: a rebuild must never take the build's own output as its input. The build
+    stamps its glbs with the "built_by" extra - the commits that carry it read as rebuilds and are
+    walked past (newest first); the first unstamped version is the original. The pick is cached, so the
+    later runs don't re-walk: if the game's base model ever changes, delete placement/.cache."""
     os.makedirs(CACHE, exist_ok=True)
+    orig = os.path.join(CACHE, "%s_orig.glb" % weapon_id)
+    if os.path.exists(orig):
+        return orig
     rel = os.path.relpath(game_path, ROOT).replace("\\", "/")
+
+    def blob_at(commit):
+        return subprocess.run(["git", "show", "%s:%s" % (commit, rel)], stdout=subprocess.PIPE,
+                              cwd=ROOT).stdout
+
+    def stamped(blob):
+        try:
+            jlen, = struct.unpack("<I", blob[12:16])
+            return b'"built_by"' in blob[20:20 + jlen]
+        except Exception:
+            return False
+
+    with open(game_path, "rb") as f:
+        built = f.read()
+    commits = subprocess.run(["git", "log", "--format=%H", "--", rel], stdout=subprocess.PIPE,
+                             cwd=ROOT).stdout.decode().split()
+    if not commits:
+        sys.exit("  no committed original for %s (%s)" % (weapon_id, rel))
+    pick = None
+    for c in commits:
+        blob = blob_at(c)
+        if blob and not stamped(blob):
+            pick = c
+            break
+    if pick is None:
+        # nothing unstamped (an old history carries no stamps): the worktree matching the head's version
+        # reads as a freshly committed rebuild - one before it, then
+        pick = commits[1] if len(commits) > 1 and built == blob_at(commits[0]) else commits[0]
+    blob = blob_at(pick)
+    if not blob:
+        sys.exit("  no committed original for %s (%s)" % (weapon_id, rel))
     with open(orig, "wb") as f:
-        if subprocess.run(["git", "show", "HEAD:" + rel], stdout=f, cwd=ROOT).returncode != 0:
-            sys.exit("  no committed original for %s (%s)" % (weapon_id, rel))
+        f.write(blob)
     return orig
 
 
 # ------------------------------------------------------------------ donor grafts (parts from other models)
 
-DONOR_BLEND = {   # the packs' own parts (5.x .blend converted to FBX beside the source for the 4.3 tool; the EKP's
-                  # donor is its Sketchfab GLB - sane frame, the FBX's units are a mess)
-    "kobra": ("", "low-poly-ekp-1s-03-kobra-red-dot-sight", "low-poly_ekp-1s-03_kobra_red_dot_sight.glb"),
+DONOR_BLEND = {   # the packs' own parts (5.x .blend converted to FBX beside the source for the 4.3 tool; the cobra's
+                  # donor is the AN-94 pack's own GLB - sane frame, the pack's blends/FBX are a mess)
+    "kobra": ("ak", "low-poly-an-94", "cobra.glb"),
     "ak74_mag": ("ak", "low-poly-ak-74", "ak-74-mag.fbx"),
     "akmnsb_pbs": ("ak", "low-poly-spetsnaz-akmnsb", "AKMNSB_PBS.fbx"),
 }
@@ -1607,6 +1669,134 @@ def graft(obs, target_pts, tag, rigid=False):
     return obs
 
 
+# ------------------------------------------------------------------ the owner's placement scene (tools/placement)
+
+MODULE_NODES = {   # the movable module nodes in tools/placement/<weapon>.tscn: key -> the node's name
+    "ak": {"mag": "AK74_Mag_30", "brake": "Brake", "pbs": "PBS", "kobra": "Kobra"},
+}
+IDENTITY9 = (1, 0, 0, 0, 1, 0, 0, 0, 1)
+
+
+def quat_basis(q):
+    """A glTF rotation quaternion (x, y, z, w) as Godot's Transform3D basis rows (for the turned check)."""
+    x, y, z, w = q
+    return (1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+            2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+            2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y))
+
+
+def glb_nodes(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    jlen, = struct.unpack("<I", data[12:16])
+    return json.loads(data[20:20 + jlen]).get("nodes", [])
+
+
+def placed_map(extras):
+    """A committed placement map stamped in a glb node's extras ('placed_map': 9 basis rows + a
+    translation) as (mathutils rows, Vector); None when the node carries none."""
+    m = extras.get("placed_map")
+    if not m or len(m) != 12:
+        return None
+    return Matrix((m[0:3], m[3:6], m[6:9])), Vector(m[9:12])
+
+
+def stamp_map(node, place):
+    """The committed placement map onto a glTF node's extras: the next build composes the scene's
+    overrides on top of it, so clearing them (the runner does after every successful bake) never loses
+    a mirror or a turn, and an untouched module re-bakes exactly as committed."""
+    if not place:
+        return
+    L, t = place
+    if (t.length_squared < 1e-12 and all(abs(L[i][j] - (1.0 if i == j else 0.0)) < 1e-9
+            for i in range(3) for j in range(3))):
+        return   # identity: nothing committed
+    node["placed_map"] = [c for row in L for c in row] + [t.x, t.y, t.z]
+
+
+def placement_deltas(weapon_id):
+    """The owner's module placement (game axes) from tools/placement/<weapon>.tscn: every module node's
+    transform override composed with the node's own base transform in the built glb and with the map
+    committed in its extras - the full map (mathutils rows + Vector) the module's meshes take. glTF axes
+    are the game's; the map may mirror or turn: the owner places the sight against the game's own turn
+    of the model (the kobra rides the weapon, which the view poses turned about y), and the window cut
+    is view-based - it survives any linear map."""
+    names = MODULE_NODES.get(weapon_id, {})
+    if not names:
+        return {}
+    scene = os.path.join(ROOT, "vibe-of-duty-p", "tools", "placement", weapon_id + ".tscn")
+    if not os.path.exists(scene):
+        return {}
+    base = {}
+    for glb, owner_key in ((os.path.join(ROOT, "vibe-of-duty-p", "assets", "models", weapon_id,
+                weapon_id + ".glb"), None),
+            (os.path.join(ROOT, "vibe-of-duty-p", "assets", "models", "sights", "kobra.glb"), "kobra")):
+        if not os.path.exists(glb):
+            continue
+        for n in glb_nodes(glb):
+            name = n.get("name", "").split(".")[0]
+            reg = name if owner_key is None else names.get(owner_key)   # the sight glb's nodes: the kobra's
+            if reg and reg in names.values():
+                t = n.get("translation", [0.0, 0.0, 0.0])
+                base[reg] = (tuple(t), quat_basis(n["rotation"]) if "rotation" in n else IDENTITY9,
+                        placed_map(n.get("extras", {})))
+    out = {}
+    for name, key in ((nm, k) for k, nm in names.items()):
+        if name in base:   # a committed module re-bakes as committed even with the overrides cleared
+            out.setdefault(key, base[name][2] or (Matrix.Identity(3), Vector((0.0, 0.0, 0.0))))
+    with open(scene, encoding="utf-8", newline="") as f:
+        lines = f.read().splitlines()
+    for i, line in enumerate(lines):
+        if not line.startswith("[node"):
+            continue
+        m = re.search(r'name="([^"]+?)(?:\.\d+)?"', line)
+        if not m or m.group(1) not in names.values():
+            continue
+        bt, bb, committed = base.get(m.group(1), ((0.0, 0.0, 0.0), IDENTITY9, None))
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith("["):
+            tm = re.search(r"transform = Transform3D\(([^)]*)\)", lines[j])
+            if tm:
+                v = [float(x) for x in tm.group(1).split(",")]
+                B = Matrix((bb[0:3], bb[3:6], bb[6:9]))
+                O = Matrix((v[0:3], v[3:6], v[6:9]))
+                L = O @ B.inverted()
+                t = Vector(v[9:12]) - L @ Vector(bt)
+                if committed:   # the override rides the committed bake: compose the two
+                    t = L @ committed[1] + t
+                    L = L @ committed[0]
+                key = [k for k, nm in names.items() if nm == m.group(1)][0]
+                out[key] = (L, t)
+                break
+            j += 1
+    if out:
+        print("  placement: %s" % {k: (tuple(round(c, 4) for c in v[1]),
+                "map" if any(abs(v[0][i][j] - (1.0 if i == j else 0.0)) > 1e-4 for i in range(3)
+                    for j in range(3)) else "shift") for k, v in out.items()})
+    return out
+
+
+def place_matrix(place):
+    """The owner's placement map (game axes: rows + Vector) as Blender's affine 4x4: the linear part
+    conjugated through the game<->Blender permutation (a linear map, so the translation conjugates to
+    G*t on its own)."""
+    if not place:
+        return None
+    G4 = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    T = G4 @ place[0].to_4x4() @ G4.inverted()
+    T.translation = G4 @ Vector(place[1])
+    return T
+
+
+def shift_by(obs, place):
+    """The owner's placement map (game axes) onto the module's meshes (Blender's axes)."""
+    T = place_matrix(place)
+    if not T:
+        return
+    for ob in obs:
+        ob.data.transform(T)
+
+
 def remat(obs, *keys):
     """Tool materials over the donor's Sketchfab ones (one per mesh, cycled)."""
     for i, ob in enumerate(obs):
@@ -1617,25 +1807,13 @@ def remat(obs, *keys):
 
 
 def kobra_donor():
-    """The EKP-1S-03 pack's sight: the body, the objective's lens (rematted dark - the Sketchfab one is pale),
-    the red reticle cross (its own material stays). The GLB's nodes carry their display transforms - the bake
-    compensates them into the meshes' local transforms, so the meshes are detached and flattened after it."""
+    """The AN-94 pack's cobra sight: one mesh, five near-black materials - rematted black (no separate glass
+    or reticle: the game's window and dot cover the optics)."""
     obs = donor_part("kobra")
     for ob in obs:
         ob.parent = None
         ob.matrix_world = Matrix.Identity(4)
-    body = max(obs, key=lambda o: len(o.data.vertices))
-    for ob in obs:
-        if "lens" in ob.name:
-            ob.name = "Lens"   # SightModels._kobra hangs its fading glass on the node's name (WeaponView)
-            remat([ob], "steel_dark")
-        elif "crosshair" in ob.name:
-            ob.name = "Reticle"   # SightModels._kobra hangs the unshaded red on it (the skin spares it, so
-            # the see-through cut does not erase the cross)
-        elif ob is not body:
-            continue  # the reticle cross: the pack's own red
-        else:
-            remat([ob], "black")
+    remat(obs, "black")
     pts = np.array([tuple(v.co) for ob in obs for v in ob.data.vertices])
     print("  kobra donor: %d meshes %d verts  x %+.3f..%+.3f  y %+.3f..%+.3f  z %+.3f..%+.3f" % (
         len(obs), len(pts), pts[:, 0].min(), pts[:, 0].max(), pts[:, 1].min(), pts[:, 1].max(),
@@ -1792,7 +1970,7 @@ def build(weapon_id):
     parts_leftover(parts)
 
     if weapon_id == "ak":   # the kobra rides in its own little GLB (SightModels loads it)
-        kob = kobra_sight()
+        kob = kobra_sight(placement_deltas("ak").get("kobra"))
         pts = np.array([tuple(v.co) for ob in kob for v in ob.data.vertices])
         lo, hi = Gi(Vector(pts.min(axis=0))), Gi(Vector(pts.max(axis=0)))
         print("  kobra game bounds x %+.3f..%+.3f  y %+.3f..%+.3f  z %+.3f..%+.3f" % (
@@ -1803,6 +1981,7 @@ def build(weapon_id):
             ob.select_set(False)
         for ob in kob:
             ob.select_set(True)
+            ob["built_by"] = "split_weapon_models.py"   # game_original walks stamped rebuilds past
         bpy.context.view_layer.objects.active = kob[0]
         bpy.ops.export_scene.gltf(filepath=sight_path, export_format="GLB", use_selection=True,
                                   export_apply=True, export_yup=True, export_extras=True, export_cameras=False,
@@ -1815,6 +1994,11 @@ def build(weapon_id):
     for ob in list(bpy.data.objects):
         if ob not in TREE and ob.users_scene:
             bpy.data.objects.remove(ob, do_unlink=True)
+    for ob in TREE:
+        try:
+            ob["built_by"] = "split_weapon_models.py"   # game_original walks stamped rebuilds past
+        except ReferenceError:
+            pass   # a stale tree entry: the exporter takes the scene's objects, not the list
     bpy.ops.export_scene.gltf(filepath=game_path, export_format="GLB", export_apply=True, export_yup=True,
                               export_extras=True, export_cameras=False, export_lights=False,
                               export_animations=False)

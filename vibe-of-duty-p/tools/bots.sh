@@ -5,7 +5,7 @@
 #   bash tools/bots.sh SECONDS STYLE:SKILL:KIT [STYLE:SKILL:KIT ...]
 #   bash tools/bots.sh 120 tapok:average:pdw larry:average:ak
 # STYLE - BotProfiles.STYLES (tapok, stepashka, larry, owner, rulka), SKILL - BotProfiles.SKILLS (novice, average,
-# good, pro), KIT - a kit id without "kit." (ak, acr, aug, m16, groza, val, mp7, p90, pdw, winchester, striker,
+# good, pro), KIT - a kit id without "kit." (ak, acr, aug, m16, groza, val, mp7, pdw, winchester, striker,
 # contender, mk14, khruger). A bot's name is STYLE-SKILL (the report's rows).
 # Env: MAP=field (any map: --map=), HARDCORE=1 (the "Хардкор" mode), VOD_PORT=N (another port: runs side by side),
 # OUT=folder (where the stats go), GODOT (the editor binary). Runs on a copy of the project in %TEMP%\vod-bots[-PORT], like tools/test.sh.

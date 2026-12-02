@@ -11,8 +11,6 @@ extends RefCounted
 ## line from the eye crosses that plane (WeaponView._aim_dot): it is at infinity, so it marks where the gun points from
 ## wherever the eye is, and is seen only through the window.
 
-const AIMPOINT := preload("res://assets/models/aimpoint/aimpoint.glb")
-const KOBRA := preload("res://assets/models/sights/kobra.glb")
 const DOT_RADIUS := 0.0012  # the dot sphere's own radius (WeaponView scales it to dot_share)
 const LENS_CLEAR := 0.07  # the window's glass at full aim: a hint of a tint
 ## The windows' share of the screen's height at full aim (WeaponView._ads_pos), as in the screenshots: a red dot small,
@@ -32,8 +30,6 @@ static func build(sight: String) -> Node3D:
 			return _compm()
 		"acog":
 			return _acog()
-		"ring":
-			return _ring()
 		"swarovski":
 			return _swarovski()
 		"colt":
@@ -45,65 +41,139 @@ static func build(sight: String) -> Node3D:
 	return null
 
 
-## Kobra EKP-1S-03 red dot on its AK side mount (owner, 2026-11-20: the EKP-1S-03 pack, Mivoriss57 CC BY;
-## tools/split_weapon_models.py turns its GLB onto the game's axes into assets/models/sights/kobra.glb: the
-## mount face on the receiver's left wall behind the rear sight block, the tube's axis on the aim line, the
-## sight hanging over the receiver's rear third). The model has its own lens (rematted dark) and red reticle
-## cross; the game adds the see-through window at the rear aperture's plane and the dot on the aim line.
+## Kobra EKP-1S-03 red dot on its AK side mount (owner, 2026-10-26: after photos, detailed, not a box). Life size,
+## 135 mm long. The mount: a plate on the receiver's left with a window, three screws and the clamp lever under it, a
+## rolled top edge and a deck over the dust cover; the sight's foot on the deck. The sight: in front the hood - an
+## arch over straight sides, the round window (r 14.5 mm, amber glass, its bezel); behind it the low body with a
+## trough on top for the line of sight between a round ridge on the left and a wall on the right (the battery cap on
+## it). On the right: the side panel (four screws, the reticle lever, a button) and the toothed brightness wheel at the
+## back; on the hood's left a slotted knob. The dot is on the aim line (0, 0.15) just behind the glass, so at full aim
+## it is at screen centre; the ridge and the wall stay out of the window from the eye.
 static func _kobra() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Sight_Kobra"
-	var model: Node3D = KOBRA.instantiate()
-	root.add_child(model)
-	# The aim line runs through the reticle cross's CENTRE (0.116 - the cross sits 1.8 mm under the tube's
-	# axis, the pack's quirk; the axis itself is 0.1177, the tube resting on the dust cover's top): the
-	# window disc and the dot are concentric with the cross. The eye rides the line at ADS.
-	var c := Vector2(-0.0043, 0.116)
-	_dot(root, Color(1.0, 0.16, 0.08), 0.1366, c, 0.0096, 0.035)  # 3 mm behind the reticle's plane
-	# The window's plane at z 0.005, not at the aperture's 0.0222: the reticle housing's rear plate (the
-	# wall at z 0.0074..0.012, its top edge at up 0.117) stands IN FRONT of the aperture and the cut spares
-	# everything in front of the plane (weapon_skin.gdshader: s < 1.0) - with the plane behind the wall the
-	# bore's lower half stayed black for good. From 0.005 the plate is behind the window and the cut opens
-	# it down to the disc's rim; the world shows from up 0.107 to the housing's top (0.132), the cross and
-	# the dot ride the line inside.
-	_window(root, 0.005, c, 0.0096, DOT_WINDOW)
-	# The model's own glass (the node "Lens", named so in the tool): opaque steel_dark by default - through
-	# it the world is a black-out. The fading glass over it clears at full aim (WeaponView._cut_window).
-	var lens := model.get_node_or_null("Lens") as MeshInstance3D
-	if lens:
-		var glass := StandardMaterial3D.new()
-		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		glass.albedo_color = Color(0.05, 0.07, 0.1)
-		glass.metallic = 0.9
-		glass.roughness = 0.08
-		lens.material_override = glass
-		lens.reparent(root)   # WeaponView looks the fading glass up among the optic root's own children
-	# The pack's red cross: unshaded, so WeaponSkin skips it and the see-through cut (which erases everything
-	# behind the window's plane) does not erase the reticle with the tube.
-	var reticle := model.get_node_or_null("Reticle") as MeshInstance3D
-	if reticle:
-		var red := StandardMaterial3D.new()
-		red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		red.albedo_color = Color(0.85, 0.05, 0.02)
-		reticle.material_override = red
+	var steel := _material(Color(0.13, 0.13, 0.14), 0.55, 0.45)
+	var steel_light := _material(Color(0.24, 0.24, 0.25), 0.6, 0.4)
+	var hole := _material(Color(0.03, 0.03, 0.035), 0.2, 0.8)
+	var paint := _material(Color(0.085, 0.085, 0.09), 0.2, 0.6)
+	paint.resource_name = "polymer"  # WeaponSkin: the paint's fine grit, not the steel's mottle
+	var c := Vector2(0.0, 0.15)  # the window's centre: the aim line
+	# The mount: the plate on the receiver's left (prefab +x), its window between the posts, the deck over the cover.
+	_box(root, Vector3(0.028, 0.07, -0.004), Vector3(0.035, 0.108, 0.094), steel)    # plate, top bar
+	_box(root, Vector3(0.028, 0.015, -0.004), Vector3(0.035, 0.028, 0.094), steel)   # bottom bar
+	_box(root, Vector3(0.028, 0.028, -0.004), Vector3(0.035, 0.07, 0.012), steel)    # rear post
+	_box(root, Vector3(0.028, 0.028, 0.078), Vector3(0.035, 0.07, 0.094), steel)     # front post
+	_box(root, Vector3(0.0295, 0.04, 0.03), Vector3(0.0325, 0.07, 0.06), steel)      # a rib across the window
+	for z in [0.018, 0.045, 0.072]:
+		_tube(root, 0.0052, 0.0016, Vector3(0.0352, 0.089, z), hole, Vector3.RIGHT)  # screw recess
+		_tube(root, 0.0034, 0.0024, Vector3(0.0352, 0.089, z), steel_light, Vector3.RIGHT)
+	_tube(root, 0.0068, 0.098, Vector3(0.0315, 0.112, 0.045), steel)                 # rolled top edge
+	_box(root, Vector3(-0.02, 0.108, 0.0), Vector3(0.03, 0.118, 0.09), steel)        # deck over the dust cover
+	_box(root, Vector3(-0.014, 0.118, 0.008), Vector3(0.014, 0.122, 0.082), steel)   # the sight's foot
+	_tube(root, 0.0042, 0.008, Vector3(0.038, 0.014, 0.086), steel_light, Vector3.RIGHT)  # clamp lever: pivot,
+	_box(root, Vector3(0.0355, 0.008, -0.012), Vector3(0.0395, 0.0135, 0.09), steel_light)  # bar,
+	_box(root, Vector3(0.0355, 0.0065, -0.024), Vector3(0.05, 0.0135, -0.012), steel_light)  # bent-out tip
+	# The hood: an arch over straight sides, the window through it; the bezel round the window in front.
+	_prism(root, _arch(c, 0.02, 0.122, 40), 0.085, 0.125, paint, _arch(c, 0.0, 0.0, 40, 0.0145))
+	_prism(root, _arch(c, 0.0, 0.0, 40, 0.0172), 0.125, 0.1275, paint, _arch(c, 0.0, 0.0, 40, 0.0145))
+	for x in [0.0202, -0.0202]:
+		for z in [0.093, 0.117]:
+			_tube(root, 0.0014, 0.0012, Vector3(x, 0.127, z), steel_light, Vector3.RIGHT)
+	_tube(root, 0.0085, 0.005, Vector3(0.0225, 0.134, 0.104), paint, Vector3.RIGHT)  # slotted knob, left
+	_box(root, Vector3(0.0248, 0.1295, 0.1032), Vector3(0.0254, 0.1385, 0.1048), hole)
+	# The body behind it, low, and the trough on top: the round ridge on the left, the wall on the right. All of them
+	# over 15 mm from the aim line - wider than the window (14.5 mm), so they stay out of it from any eye.
+	_prism(root, PackedVector2Array([Vector2(-0.018, 0.122), Vector2(0.018, 0.122), Vector2(0.018, 0.131),
+			Vector2(0.015, 0.134), Vector2(-0.015, 0.134), Vector2(-0.018, 0.131)]), 0.0, 0.085, paint)
+	_tube(root, 0.0055, 0.085, Vector3(0.0145, 0.1355, 0.0425), paint)
+	_prism(root, PackedVector2Array([Vector2(-0.019, 0.13), Vector2(-0.014, 0.13), Vector2(-0.014, 0.141),
+			Vector2(-0.017, 0.141), Vector2(-0.019, 0.139)]), 0.0, 0.085, paint)
+	_tube(root, 0.004, 0.003, Vector3(-0.0165, 0.1425, 0.016), steel, Vector3.UP)     # battery cap
+	_box(root, Vector3(-0.0195, 0.1395, 0.0225), Vector3(-0.017, 0.142, 0.029), steel)  # its catch
+	# The right side: the panel with its screws, lever and button; the brightness wheel at the back.
+	_box(root, Vector3(-0.0198, 0.1235, 0.03), Vector3(-0.0188, 0.1415, 0.078), paint)
+	for y in [0.1255, 0.1395]:
+		for z in [0.033, 0.075]:
+			_tube(root, 0.0011, 0.001, Vector3(-0.0201, y, z), steel_light, Vector3.RIGHT)
+	_box_turned(root, Vector3(-0.0205, 0.1325, 0.06), Vector3(0.0025, 0.0028, 0.012), steel_light,
+			Vector3(deg_to_rad(-30.0), 0.0, 0.0))                                   # reticle lever
+	_tube(root, 0.0022, 0.0022, Vector3(-0.0204, 0.1325, 0.042), steel_light, Vector3.RIGHT)  # button
+	_tube(root, 0.0092, 0.005, Vector3(-0.0215, 0.132, 0.013), paint, Vector3.RIGHT)  # brightness wheel
+	for i in 16:
+		var angle := TAU * i / 16.0
+		_box_turned(root, Vector3(-0.0215, 0.132 + cos(angle) * 0.0094, 0.013 + sin(angle) * 0.0094),
+				Vector3(0.005, 0.0022, 0.0022), paint, Vector3(-angle, 0.0, 0.0))
+	_tube(root, 0.0035, 0.0012, Vector3(-0.0242, 0.132, 0.013), steel_light, Vector3.RIGHT)
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(0.95, 0.62, 0.12, 0.16)  # the amber coat
+	glass.roughness = 0.05
+	glass.metallic_specular = 1.0
+	_disc(root, 0.0145, Vector3(c.x, c.y, 0.112), glass, Vector3.BACK)
+	_dot(root, Color(1.0, 0.16, 0.08), 0.0845, c, 0.0145, 0.035)
+	_window(root, 0.085, c, 0.0145, DOT_WINDOW)
 	return root
 
 
-## Aimpoint (owner, 2026-11-13: the red dot off the PH IDW's model, Docs/MODELS.md - assets/models/aimpoint, baked with
-## its rail clamp; WeaponSkin over its own colours). The frame as the blockout CompM's was: the rail's top at y 0.068, the
-## tube's back end at z -0.06; the bore open round (0, 0.105), 12 mm (measured on the model) - the window, the dot in it.
+## Aimpoint CompM (CompM2/M4, owner 2026-10-26: after photos, detailed): a red dot sight, no magnification, life size,
+## 122 mm long, on the PDW's rail, its axis at (0, 0.098). One turned body, hollow through (at full aim: a thin ring
+## round the dot, the world all round it - no scope view): the ocular ring, the 30 mm tube, the objective flaring to
+## 40 mm with the lens set back in it (red-amber coat). Round the tube's middle the saddle - a rounded square - with the
+## knurled elevation cap on top (a cross on it) and the windage cap on the right; the battery tube along its upper
+## left with a knurled cap at each end (front: the battery, back: the brightness dial). No flip covers (owner,
+## 2026-10-26). Under it the QRP mount: a clamp on the rail, a spacer with its row of holes, the big knurled knob on
+## the right.
 static func _compm() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Sight_CompM"
-	root.add_child(AIMPOINT.instantiate())
-	var y := 0.105  # the tube's axis
-	var bore := 0.012  # the hole through it: the window
+	var paint := _material(Color(0.09, 0.09, 0.095), 0.25, 0.6)
+	paint.resource_name = "polymer"  # WeaponSkin: the anodised finish's fine grit, not the steel's mottle
+	var steel := _material(Color(0.13, 0.13, 0.14), 0.55, 0.45)
+	var hole := _material(Color(0.03, 0.03, 0.035), 0.2, 0.8)
+	var y := 0.098  # the tube's axis
+	var bore := 0.0145  # the hole through it: the window
+	# The body, turned: (radius, z) round the outside from the back, then back along the bore.
+	_lathe(root, PackedVector2Array([
+		Vector2(bore, -0.06), Vector2(0.0172, -0.06), Vector2(0.0178, -0.0594), Vector2(0.0178, -0.0476),
+		Vector2(0.0168, -0.046), Vector2(0.015, -0.0455), Vector2(0.015, 0.018), Vector2(0.0158, 0.022),
+		Vector2(0.0188, 0.03), Vector2(0.0198, 0.033), Vector2(0.0198, 0.0605), Vector2(0.0191, 0.062),
+		Vector2(0.0175, 0.062), Vector2(0.0175, 0.052), Vector2(bore, 0.05)]), Vector3(0.0, y, 0.0), paint)
+	_lathe(root, PackedVector2Array([Vector2(0.0199, 0.036), Vector2(0.0202, 0.036), Vector2(0.0202, 0.0375),
+			Vector2(0.0199, 0.0375)]), Vector3(0.0, y, 0.0), paint)  # the groove's edge on the bell
+	# The saddle round the middle and its foot down to the mount.
+	_prism(root, _rounded(Vector2(0.0, y), 0.0188, 40), -0.024, 0.016, paint, _arch(Vector2(0.0, y), 0.0, 0.0, 40, bore))
+	_box(root, Vector3(-0.0135, 0.0755, -0.022), Vector3(0.0135, 0.086, 0.014), paint)
+	var top := y + 0.0188
+	_tube(root, 0.0095, 0.003, Vector3(0.0, top + 0.0015, -0.004), paint, Vector3.UP)          # elevation: collar,
+	_knurled(root, 0.0085, 0.0065, Vector3(0.0, top + 0.00625, -0.004), paint, Vector3.UP)    # knurled cap,
+	_box(root, Vector3(-0.006, top + 0.0094, -0.0048), Vector3(0.006, top + 0.0098, -0.0032), hole)  # its cross
+	_box(root, Vector3(-0.0008, top + 0.0094, -0.01), Vector3(0.0008, top + 0.0098, 0.002), hole)
+	_tube(root, 0.0095, 0.003, Vector3(-0.0203, y, -0.004), paint, Vector3.RIGHT)              # windage (right)
+	_knurled(root, 0.0085, 0.0065, Vector3(-0.0251, y, -0.004), paint, Vector3.RIGHT)
+	_box(root, Vector3(-0.0287, y - 0.0008, -0.01), Vector3(-0.0283, y + 0.0008, 0.002), hole)
+	# The battery along the upper left (prefab +x), knurled at both ends; the brightness dial's pointer behind.
+	var battery := Vector3(0.0165, y + 0.0165, 0.0)
+	_tube(root, 0.0075, 0.036, battery + Vector3(0.0, 0.0, -0.006), paint)
+	_box_turned(root, Vector3(0.0135, y + 0.0135, -0.006), Vector3(0.008, 0.006, 0.03), paint,
+			Vector3(0.0, 0.0, PI * 0.25))  # its web onto the saddle, outside the bore
+	_knurled(root, 0.0085, 0.009, battery + Vector3(0.0, 0.0, 0.0165), paint, Vector3.BACK)  # battery cap
+	_knurled(root, 0.0088, 0.008, battery + Vector3(0.0, 0.0, -0.028), paint, Vector3.BACK)  # brightness dial
+	_box(root, battery + Vector3(-0.0008, 0.004, -0.0325), battery + Vector3(0.0008, 0.0075, -0.0318), steel)
+	# The QRP mount: the clamp on the rail, the spacer with its holes, the knob on the right.
+	_box(root, Vector3(-0.016, 0.068, -0.03), Vector3(0.016, 0.0755, 0.022), steel)
+	for x in [0.0145, -0.0145]:
+		_box(root, Vector3(minf(x, x + signf(x) * 0.0035), 0.059, -0.03),
+				Vector3(maxf(x, x + signf(x) * 0.0035), 0.068, 0.022), steel)  # jaws round the rail
+	for i in 6:
+		_tube(root, 0.0016, 0.001, Vector3(0.0162, 0.0718, -0.024 + i * 0.0078), hole, Vector3.RIGHT)
+	_tube(root, 0.0035, 0.008, Vector3(-0.0215, 0.0655, -0.004), steel, Vector3.RIGHT)  # the knob's screw
+	_knurled(root, 0.0082, 0.011, Vector3(-0.0305, 0.0655, -0.004), steel, Vector3.RIGHT, 22)
 	var glass := StandardMaterial3D.new()
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.albedo_color = Color(0.95, 0.3, 0.12, 0.16)  # the objective's red-amber coat
 	glass.roughness = 0.05
 	glass.metallic_specular = 1.0
-	_disc(root, bore, Vector3(0.0, y, 0.049), glass, Vector3.BACK)
+	_disc(root, 0.0175, Vector3(0.0, y, 0.051), glass, Vector3.BACK)
 	_lens(root, bore, Vector3(0.0, y, -0.0595))
 	_dot(root, Color(1.0, 0.08, 0.05), -0.0585, Vector2(0.0, y), bore, 0.035)
 	_window(root, -0.06, Vector2(0.0, y), bore, DOT_WINDOW)
@@ -174,34 +244,6 @@ static func _acog() -> Node3D:
 	_lens(root, 0.0118, Vector3(0.0, y, -0.075))
 	_dot(root, Color(1.0, 0.1, 0.05), -0.074, c, 0.0118, 0.12, "chevron")
 	_window(root, -0.0755, c, 0.0118, SCOPE_WINDOW)
-	return root
-
-
-## The P90's integral ring sight (MC-10-80): no magnification, in the gun's own housing (tools/make_p90_blockout.py) -
-## here only its glass and the reticle: a ring with a dot in its middle, lit red (the daylight one is black; red reads
-## on any background). The window 26 x 19.5 mm, its middle on the aim line (0, 0.0871), from z -0.0272 to 0.1254.
-static func _ring() -> Node3D:
-	var root := Node3D.new()
-	root.name = "Sight_Ring"
-	var c := Vector2(0.0, 0.0871)
-	var glass := StandardMaterial3D.new()
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color = Color(0.85, 0.55, 0.25, 0.12)  # the objective's amber coat
-	glass.roughness = 0.05
-	glass.metallic_specular = 1.0
-	var objective := MeshInstance3D.new()  # faces forward only: from the eye its smaller square showed in the window
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.0256, 0.0192)
-	quad.material = glass
-	objective.mesh = quad
-	objective.position = Vector3(0.0, c.y, 0.1235)
-	root.add_child(objective)
-	var ocular := glass.duplicate() as StandardMaterial3D
-	ocular.albedo_color = Color(0.5, 0.6, 0.7, 0.08)
-	_box(root, Vector3(-0.0128, c.y - 0.0096, -0.0262), Vector3(0.0128, c.y + 0.0096, -0.0256), ocular)
-	_dot(root, Color(1.0, 0.12, 0.06), -0.0255, c, 0.0095, 0.2, "ring")
-	_window(root, -0.0262, c, 0.0128, 0.18)
-	root.set_meta("window_half", Vector2(0.0128, 0.0096))
 	return root
 
 
@@ -448,9 +490,9 @@ static func _lathe(parent: Node3D, profile: PackedVector2Array, center: Vector3,
 
 ## The mark of a sight (see the top of the file), `share` of `window_radius` in size; its rest place is on the aim line
 ## at `z`. `shape` "chevron": the ACOG's red chevron instead, its tip on the aim line, DOT_RADIUS to each side;
-## "ring": the P90's ring, DOT_RADIUS across its outside, a dot in its middle; "circle": the ring alone, thicker (the
-## AUG A1's); "cross": a duplex cross, its arms DOT_RADIUS long (the Colt 3x20's - `share` past the window: its edge
-## cuts the arms off); "pso": the PSO's chevrons, scale and rangefinder, cut as the cross (the PO 4x34's).
+## "circle": the ring alone, thicker (the AUG A1's); "cross": a duplex cross, its arms DOT_RADIUS long (the Colt
+## 3x20's - `share` past the window: its edge cuts the arms off); "pso": the PSO's chevrons, scale and rangefinder,
+## cut as the cross (the PO 4x34's).
 static func _dot(root: Node3D, color: Color, z: float, center: Vector2, window_radius: float, share: float,
 		shape := "dot") -> void:
 	var dot := MeshInstance3D.new()
@@ -459,7 +501,7 @@ static func _dot(root: Node3D, color: Color, z: float, center: Vector2, window_r
 	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	red.cull_mode = BaseMaterial3D.CULL_DISABLED
 	red.albedo_color = color
-	if shape == "ring" or shape == "circle":
+	if shape == "circle":
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var flat := func(radius: float, a: float) -> Vector3: return Vector3(cos(a), sin(a), 0.0) * radius
@@ -467,8 +509,8 @@ static func _dot(root: Node3D, color: Color, z: float, center: Vector2, window_r
 			var a0 := TAU * i / 32.0
 			var a1 := TAU * (i + 1) / 32.0
 			var outer := DOT_RADIUS
-			var inner := DOT_RADIUS * (0.86 if shape == "ring" else 0.8)
-			var centre := DOT_RADIUS * (0.13 if shape == "ring" else 0.0)
+			var inner := DOT_RADIUS * 0.8
+			var centre := 0.0
 			for v in [flat.call(outer, a0), flat.call(outer, a1), flat.call(inner, a1), flat.call(outer, a0),
 					flat.call(inner, a1), flat.call(inner, a0), Vector3.ZERO, flat.call(centre, a0), flat.call(centre, a1)]:
 				st.set_normal(Vector3.FORWARD)

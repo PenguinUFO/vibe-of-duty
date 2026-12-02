@@ -9,7 +9,7 @@
 set -u
 SECS=${1:-180}; SKILL=${2:-average}; PAR=${3:-2}
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-KITS=(ak acr aug m16 groza val mp7 p90 pdw winchester striker contender deagle mk14 khruger)
+KITS=(ak acr aug m16 groza val mp7 pdw winchester striker contender deagle mk14 khruger)
 STYLES=(tapok stepashka larry owner rulka)
 N=${#KITS[@]}
 STEP=3; while [ $((N % STEP)) -eq 0 ]; do STEP=$((STEP + 1)); done  # coprime with N: every kit meets every style

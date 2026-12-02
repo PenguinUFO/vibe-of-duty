@@ -44,7 +44,7 @@ const SHELL_SEATED := 0.8  # a shell's loading progress (Mannequin.shell_hand) w
 ## up, muzzle to the right, its right side rolled up) for the whole loading - in to the middle, its right side to the eye.
 const DRUM_LOAD_SHIFT := Vector3(-0.12, 0.06, -0.12)
 const DRUM_LOAD_TURN := Vector3(10.0, 15.0, 50.0)
-const MAG_TIP := 0.17         # rad: a magazine on top (P90) tips its back up this far (~10 degrees) off its catch
+const MAG_TIP := 0.17         # rad: a magazine on top tips its back up this far (~10 degrees) off its catch
 const MAG_SLIDE := 0.16       # m: then slides this far back along itself - its front out from under the sight's strap
 ## A magazine on top: the left hand's palm on it (from its catch, prefab space, life size) - on its top, near the back.
 const MAG_TOP_GRIP := Vector3(0.0, 0.03, -0.17)
@@ -204,7 +204,7 @@ func set_weapon(index: int, weapon_def: WeaponDef = null) -> void:
 		_toggle_knee = _toggle.get_node("LinkFront").position
 		_toggle_pin = _toggle.get_node("Breech").position
 	elif def.charging_handle.is_finite() and _model.has_node("Handle"):
-		_handle = _model.get_node("Handle")  # the model's own (the P90's knobs)
+		_handle = _model.get_node("Handle")  # the model's own (a bullpup's knob)
 		_handle_rest = _handle.position
 	elif def.charging_handle.is_finite():
 		# The blockout model has no moving parts: a small charging handle on the receiver's right side cycles with
@@ -364,7 +364,7 @@ func tips_mag() -> bool:
 	return _mag != null and def.mag_hinge.is_finite()
 
 
-## A magazine on top (P90; its origin on its catch) posed for a reload: tipped `tip` (0..1 of MAG_TIP) about its catch,
+## A magazine on top (its origin on its catch) posed for a reload: tipped `tip` (0..1 of MAG_TIP) about its catch,
 ## slid `slide` m (life size) back along itself, moved by `shift` (prefab space, model scale) while the hand carries it.
 func set_mag_tip(tip: float, slide: float, shift := Vector3.ZERO) -> void:
 	if _mag:

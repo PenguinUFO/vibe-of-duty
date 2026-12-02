@@ -24,8 +24,7 @@ extends SceneTree
 ## shelf, the fore-end, the guard with its spur. Winchester 1887 - traced off the owner's photo: the receiver, the
 ## stock, the fore-end, the band, the butt plate lofted round; the side's raised panel, the hammer, the rear sight (the
 ## receiver's front: two cheeks and the slot), the lever's two loops. Mk 14 Mod 1 EBR - after the owner's drawing: the
-## chassis, the deep handguard, the receiver, the raked grip, the butt. P90 - traced off the owner's photo: the body, the
-## lower and the front round the two holes, the sight's housing. AUG - traced off the owner's photo: the butt with the
+## chassis, the deep handguard, the receiver, the raked grip, the butt. AUG - traced off the owner's photo: the butt with the
 ## grip and the guard round the whole hand, the receiver, the A1's bridge, the A3's upper, the Steyr grip, the handguard.
 ## M16A1 - traced off the owner's photo (tools/make_m16_blockout.py --parts): the A1 stock, the lower, the upper, the
 ## carry handle (in three), the grip, the guard, the front sight's leg, the CAR stock's sleeve, the
@@ -273,63 +272,6 @@ const PARTS := {
 			"butt": {"points": [Vector2(-0.2534, 0.0392), Vector2(-0.1792, 0.0392), Vector2(-0.1862, 0.0112),
 					Vector2(-0.2002, -0.042), Vector2(-0.2156, -0.0756), Vector2(-0.2212, -0.0812), Vector2(-0.2534, -0.0812)],
 					"width": [Vector2(0.0, 0.022)], "chamfer": 0.004},
-		},
-		"sections": {},
-	},
-	"p90": {
-		# Traced off the owner's photo of the P90's left side (tools/make_p90_blockout.py --parts writes this; 0.2864 mm a
-		# pixel): the body over the holes and the butt, the lower round the thumb hole, the front round the trigger hole
-		# with the hook; the sight's housing in pieces round its window.
-		"profiles": {
-			"body": {"points": [Vector2(-0.3308, 0.0538), Vector2(-0.3265, 0.057), Vector2(-0.181, 0.057),
-					Vector2(-0.181, 0.0361), Vector2(0.0859, 0.0361), Vector2(0.0859, 0), Vector2(-0.2005, 0),
-					Vector2(-0.2005, -0.0567), Vector2(-0.2033, -0.0616), Vector2(-0.3265, -0.0619), Vector2(-0.3305, -0.059)],
-					"width": [Vector2(0.0, 0.0275)], "chamfer": 0.005},
-			"lower": {"points": [Vector2(-0.2005, 0), Vector2(-0.1117, 0), Vector2(-0.1208, -0.0034),
-					Vector2(-0.1249, -0.0069), Vector2(-0.1277, -0.0103), Vector2(-0.1294, -0.0137), Vector2(-0.1303, -0.0172),
-					Vector2(-0.1306, -0.0206), Vector2(-0.1306, -0.0241), Vector2(-0.13, -0.0275), Vector2(-0.1294, -0.0309),
-					Vector2(-0.1277, -0.0344), Vector2(-0.1249, -0.0378), Vector2(-0.1208, -0.0412), Vector2(-0.1128, -0.0452),
-					Vector2(-0.1037, -0.045), Vector2(-0.0951, -0.0412), Vector2(-0.0876, -0.0378), Vector2(-0.0802, -0.0344),
-					Vector2(-0.0727, -0.0309), Vector2(-0.0676, -0.0275), Vector2(-0.0653, -0.0241), Vector2(-0.0636, -0.0206),
-					Vector2(-0.063, -0.0172), Vector2(-0.063, -0.0137), Vector2(-0.0641, -0.0103), Vector2(-0.0659, -0.0069),
-					Vector2(-0.0687, -0.0034), Vector2(-0.075, 0), Vector2(-0.0158, 0), Vector2(-0.0158, -0.0444),
-					Vector2(-0.0229, -0.0455), Vector2(-0.0344, -0.0564), Vector2(-0.0458, -0.0653), Vector2(-0.0573, -0.0719),
-					Vector2(-0.0687, -0.0762), Vector2(-0.0802, -0.0793), Vector2(-0.0974, -0.0808), Vector2(-0.126, -0.0808),
-					Vector2(-0.1317, -0.0796), Vector2(-0.1375, -0.0739), Vector2(-0.1489, -0.0704), Vector2(-0.1604, -0.0667),
-					Vector2(-0.1718, -0.063), Vector2(-0.1833, -0.0596), Vector2(-0.189, -0.0578), Vector2(-0.1947, -0.0564)],
-					"width": [Vector2(0.0, 0.0265)], "chamfer": 0.003},
-			"front": {"points": [Vector2(-0.0158, -0.0389), Vector2(0.0372, -0.0389), Vector2(0.0412, -0.0361),
-					Vector2(0.0444, -0.0326), Vector2(0.047, -0.0258), Vector2(0.0458, -0.0189), Vector2(0.0412, -0.012),
-					Vector2(0.0344, -0.0057), Vector2(0.0286, -0.0006), Vector2(0.0859, 0), Vector2(0.1246, 0.0043),
-					Vector2(0.1246, -0.0395), Vector2(0.1226, -0.0415), Vector2(0.11, -0.0415), Vector2(0.106, -0.0235),
-					Vector2(0.1002, -0.0206), Vector2(0.0859, -0.0198), Vector2(0.0808, -0.0223), Vector2(0.075, -0.0478),
-					Vector2(0.0687, -0.059), Vector2(0.063, -0.0659), Vector2(0.0573, -0.071), Vector2(0.0515, -0.0745),
-					Vector2(0.0458, -0.0773), Vector2(0.0344, -0.0802), Vector2(0.0029, -0.0805), Vector2(-0.0017, -0.0779),
-					Vector2(-0.002, -0.0693), Vector2(0.0011, -0.0659), Vector2(0, -0.0464), Vector2(-0.0029, -0.0447),
-					Vector2(-0.0158, -0.0444)],
-					"width": [Vector2(0.0, 0.025)], "chamfer": 0.003},
-			"strap": {"points": [Vector2(-0.0473, 0.02), Vector2(-0.0478, 0.0358), Vector2(-0.0315, 0.0773),
-					Vector2(-0.0029, 0.0773), Vector2(-0.0029, 0.071), Vector2(-0.012, 0.0664), Vector2(-0.0126, 0.02)],
-					"width": [Vector2(0.0, 0.0285)], "chamfer": 0.004},
-			"optic_wall": {"points": [Vector2(-0.0315, 0.0773), Vector2(-0.0301, 0.0945), Vector2(-0.0272, 0.0977),
-					Vector2(-0.0172, 0.0979), Vector2(0.0057, 0.0982), Vector2(0.1145, 0.0977), Vector2(0.1254, 0.083),
-					Vector2(0.1254, 0.0773)],
-					"width": [Vector2(0.0, 0.0008)], "chamfer": 0.0003},
-			"optic_top": {"points": [Vector2(-0.0286, 0.0968), Vector2(-0.0278, 0.0977), Vector2(-0.0172, 0.0979),
-					Vector2(0.0057, 0.0982), Vector2(0.1145, 0.0977), Vector2(0.1163, 0.0968)],
-					"width": [Vector2(0.0, 0.013)], "chamfer": 0.0005},
-			"optic_bottom": {"points": [Vector2(-0.0029, 0.0773), Vector2(0.0859, 0.0773), Vector2(0.0859, 0.0573),
-					Vector2(0.0745, 0.0573), Vector2(0.0687, 0.0607), Vector2(-0.0029, 0.071)],
-					"width": [Vector2(0.0, 0.0185)], "chamfer": 0.003},
-			"sight_front": {"points": [Vector2(0.0859, 0.0773), Vector2(0.1254, 0.0773), Vector2(0.1254, 0.0043),
-					Vector2(0.0859, 0.0043)],
-					"width": [Vector2(0.0, 0.0185)], "chamfer": 0.004},
-			"cover": {"points": [Vector2(0.01, 0.0979), Vector2(0.012, 0.1017), Vector2(0.0939, 0.1017),
-					Vector2(0.0956, 0.0977)],
-					"width": [Vector2(0.0, 0.0145)], "chamfer": 0.002},
-			"trigger": {"points": [Vector2(-0.0137, -0.0029), Vector2(-0.0029, -0.0029), Vector2(0.0086, -0.0172),
-					Vector2(0.0074, -0.0269), Vector2(0, -0.0281), Vector2(-0.0137, -0.02)],
-					"width": [Vector2(0.0, 0.006)], "chamfer": 0.002},
 		},
 		"sections": {},
 	},
@@ -819,7 +761,7 @@ static func _profile_solid(points: PackedVector2Array, width: Array, chamfer: fl
 		points.reverse()  # counter-clockwise in (z, y): the outward normal of an edge (dz, dy) is (dy, -dz)
 	var inset := _inset(points, chamfer)
 	if Geometry2D.triangulate_polygon(inset).is_empty():
-		inset = _inset(points, chamfer, 1.0)  # a spike's long mitre crossed its neighbours (the P90's holes' mouths)
+		inset = _inset(points, chamfer, 1.0)  # a spike's long mitre crossed its neighbours (a hole's narrow mouth)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side in [1.0, -1.0]:

@@ -49,13 +49,13 @@ run() {
 		$R --server --map=station --summary=30 --stats > "$O/moves_srv.log" 2>&1 &
 		sleep 3
 		$R --join=127.0.0.1 --bot-run=0 --name=R1 --build=kit.ak --summary=27 > "$O/moves_c1.log" 2>&1 &
-		$R --join=127.0.0.1 --bot-run=180 --name=R2 --build=kit.p90 --summary=27 > "$O/moves_c2.log" 2>&1 &
+		$R --join=127.0.0.1 --bot-run=180 --name=R2 --build=kit.mp7 --summary=27 > "$O/moves_c2.log" 2>&1 &
 		wait;;
 	grenade)  # arena: aim bots - each throws its one grenade a life at mid range (every bot does, in every test)
 		$R --server --map=arena --summary=30 --stats > "$O/grenade_srv.log" 2>&1 &
 		sleep 3
 		$R --join=127.0.0.1 --bot-aim --name=G1 --build=kit.ak --summary=27 > "$O/grenade_c1.log" 2>&1 &
-		$R --join=127.0.0.1 --bot-aim --name=G2 --build=kit.p90 --lag=40 --summary=27 > "$O/grenade_c2.log" 2>&1 &
+		$R --join=127.0.0.1 --bot-aim --name=G2 --build=kit.mp7 --lag=40 --summary=27 > "$O/grenade_c2.log" 2>&1 &
 		wait;;
 	akimbo)  # arena: the Хрюгер kit (a Luger in each hand) - K1 as it is (the snail), K2 with the stock magazine; the left
 		# gun is thrown away empty, a new life brings it back

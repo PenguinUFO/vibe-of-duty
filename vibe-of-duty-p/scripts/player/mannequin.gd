@@ -950,7 +950,7 @@ static func reload_hand(r: float, handguard: Vector3, seated: Vector3, pouch: Ve
 	return [hand, r >= 0.12 and r < 0.74]
 
 
-## A magazine on top's reload (P90; `r` 0..1), the left hand in gun view space - shared as reload_hand: over the
+## A magazine on top's reload (`r` 0..1), the left hand in gun view space - shared as reload_hand: over the
 ## magazine, tips its back up off the catch and slides it back off the gun, down to the pouch and back with the "new"
 ## one, slides it forward under the catch, presses its back down, racks the cocking knob, back. `scale`: the gun's
 ## drawn scale. Returns [hand position, the magazine's tip, slide, shift] (WeaponView.set_mag_tip).

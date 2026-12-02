@@ -72,10 +72,6 @@ func _ready() -> void:
 			for f in 60:
 				await get_tree().process_frame
 			_report("build_mods_val", panel, dir)
-			panel._on_part("kit", kits.find(PartDB.get_part("kit.p90")))  # the P90's one row: the can
-			for f in 60:
-				await get_tree().process_frame
-			_report("build_mods_p90", panel, dir)
 			panel._on_part("kit", kits.find(PartDB.get_part("kit.mp7")))
 			panel._on_part("akimbo", 1)  # akimbo: the stock folded and locked, the sights at the irons
 			for f in 60:

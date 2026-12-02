@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cggbvlgj40ba6"]
+
+[ext_resource type="PackedScene" uid="uid://boflnvvyk6p2q" path="res://assets/models/ak/ak.glb" id="1_ak"]
+[ext_resource type="PackedScene" uid="uid://b68w4gdngl4f5" path="res://assets/models/sights/kobra.glb" id="2_kobra"]
+
+[node name="Place" type="Node3D" unique_id=1479590779]
+
+[node name="AK" parent="." unique_id=981853168 instance=ExtResource("1_ak")]
+
+[node name="Mags" parent="AK" index="6" unique_id=2141604119]
+
+[node name="AK74_Mag_30" parent="AK/Mags" index="0" unique_id=1014983181]
+
+[node name="Cube_0" parent="AK/Mags/AK74_Mag_30" index="0" unique_id=1259663775]
+
+[node name="Kobra" parent="." unique_id=974461329 instance=ExtResource("2_kobra")]
+
+[editable path="AK"]

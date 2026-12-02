@@ -37,9 +37,9 @@ var shell_from := Vector3(0.0, 0.05, 0.0)       # prefab space, life size: where
 var loads_right_hand := false        # the right hand takes the shells to the gate (the Striker's, on the right), the left
                                      # holds the gun by the foregrip meanwhile (owner, 2026-11-07); false: the left loads
 var eject_hull := false              # what flies out of ejection_port after a shot is a shotgun hull (Casings)
-var mag_hinge := Vector3.INF         # prefab space: a magazine on top (P90; INF: none) - the catch at its front's bottom:
+var mag_hinge := Vector3.INF         # prefab space: a magazine on top (INF: none) - the catch at its front's bottom:
                                      # its back tips up about it, then it slides back off (WeaponView.set_mag_tip)
-var eject_down := false              # the empties drop out of the bottom (the P90, behind the grip), not thrown to the right
+var eject_down := false              # the empties drop out of the bottom (a behind-the-grip chute), not thrown to the right
 
 var damage := 25.0
 var pellets := 1
