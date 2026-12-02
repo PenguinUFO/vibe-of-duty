@@ -1,7 +1,7 @@
 #!/bin/bash
 # Archetype bot fights for balance (Docs/BOTS.md). A dedicated server on the test map `field` (or $MAP) records the
 # match statistics; a headless client per bot. Prints the server's [SUMMARY] line and the script errors, copies the
-# stats to stats/bots/ (repository root) for tools/stats_report.py.
+# stats to stats/bots/ (repository root) for tools/gen/stats_report.py.
 #   bash tools/bots.sh SECONDS STYLE:SKILL:KIT [STYLE:SKILL:KIT ...]
 #   bash tools/bots.sh 120 tapok:average:pdw larry:average:ak
 # STYLE - BotProfiles.STYLES (tapok, stepashka, larry, owner, rulka), SKILL - BotProfiles.SKILLS (novice, average,

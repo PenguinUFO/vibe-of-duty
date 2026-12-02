@@ -93,17 +93,17 @@
 - Боты `--bot-aim` в акимбо стреляют от бедра обоими, отпуская триггеры между выстрелами. Сценарий
   `bash tools/test.sh akimbo` (K1 — `kit.khruger`: улитка; K2 — `kit.khruger,luger.mag.8`: штатный магазин).
   Счётчики `akimbo_left_shots`, `akimbo_left_hits` (`akimbo_drops` — до 2026-11-12).
-- Снимки: `tools/shot_fp.gd` (`luger_akimbo`, `luger_akimbo_grenade`), `tools/shot.gd`
+- Снимки: `tools/qa/shot_fp.gd` (`luger_akimbo`, `luger_akimbo_grenade`), `tools/qa/shot.gd`
   (`SHOT_WEAPON=2 SHOT_MODULES=luger.akimbo.on`).
 - Проверено (2026-11-14, перезарядка по очереди; барабан — до конца правый, потом левый): `test.sh akimbo`
   (Люгер, K1 улитка / K2 штатный магазин) — 130 и 104 выстрела за 40 с, левым 121 (попаданий 30), реконсиляций
   9 / 15, ошибка предсказания 0.00 м; `test.sh smg` — 271 и 158 выстрелов, левым 276 (попаданий 15);
   `test.sh deagle` (D3 — акимбо) — 48 выстрелов, левым 28 (попаданий 1); `test.sh striker` (T2 — Bulldog
   акимбо, лаг 40 мс) — 59 выстрелов, левым 32 (дробин 65), реконсиляций 15–18; ошибок скриптов нет ни в одном.
-  Симуляция по тактам (`tools/reload_check.gd`): Люгер 3.20 с, MP7 4.20 с, DE 4.00 с, Striker 9.20 с (4.60 с
+  Симуляция по тактам (`tools/qa/reload_check.gd`): Люгер 3.20 с, MP7 4.20 с, DE 4.00 с, Striker 9.20 с (4.60 с
   правый барабан, `reload_half` на переходе, потом 4.60 с левый), одиночный Striker те же 4.60 с. Снимки от
   первого лица: `luger_akimbo`, `deagle_akimbo`, `deagle_akimbo_r30` / `r62` / `r85`, `deagle_akimbo_sprint`,
-  `striker_akimbo`, `striker_akimbo_r30` / `r60` / `r90`; третье лицо — `tools/shot.gd`
+  `striker_akimbo`, `striker_akimbo_r30` / `r60` / `r90`; третье лицо — `tools/qa/shot.gd`
   (`SHOT_WEAPON=14 SHOT_MODULES=deagle.akimbo.on`). **Вживую не проверено**: управление ЛКМ/ПКМ и RT/LT, экран
   сборки с акимбо, повтор убийства с акимбо, ощущение от перезарядки в две половины и от 9.2 с у барабана.
 - **Акимбо ПП (2026-11-05):** `[mp7.akimbo.*]`, `[pdw.akimbo.*]`. `excludes = "sight"`; новый ключ

@@ -9,7 +9,7 @@
 | Что | Где (`vibe-of-duty-p/`) |
 |---|---|
 | **Сцена — правит владелец в редакторе:** укрытия (`Props`: ящики, оранжевые капсулы, валуны), спавны, окружение, солнце (`Sun`), `Scenery`, `LevelMood`, `World` | `prefabs/levels/elysium.tscn` |
-| Каркас — генерируется, руками не править: диск (пол, сад, деревья, клумбы, колонна, кольцо комнат, крыша, капсулы-«поды», рёбра, лестницы, перила), остров (газон, площадь, деревья, павильоны), обсерватория, мост, днище, лампы | `tools/make_elysium_map.py` → `prefabs/levels/elysium_shell.tscn` (общие куски — `tools/level_gen.py`) |
+| Каркас — генерируется, руками не править: диск (пол, сад, деревья, клумбы, колонна, кольцо комнат, крыша, капсулы-«поды», рёбра, лестницы, перила), остров (газон, площадь, деревья, павильоны), обсерватория, мост, днище, лампы | `tools/gen/make_elysium_map.py` → `prefabs/levels/elysium_shell.tscn` (общие куски — `tools/gen/level_gen.py`) |
 | Облака, днище тонет в облаках | `scripts/game/sky_scenery.gd` (`sink_names`: `Hull`, `Cliff`) |
 | Солнечный день в стиле PSX | узел `LevelMood` |
 
@@ -50,8 +50,8 @@
 
 ## Проверка
 
-- План сверху: `tools/shot_plan.gd` (`PLAN_MAPS=elysium`), потом `python tools/plan_overlay.py` → `shots/plans/elysium_ground.png`, `elysium_roof.png`.
-- Снимки: `SHOT_MAP=elysium` в `tools/shot_level.gd` (виды `garden`, `promenade`, `room`, `roof`, `terrace`, `stair`, `bridge`, `island`, `obs`, `obs_up`, `edge` — вниз с края, `outside`, `above`).
+- План сверху: `tools/qa/shot_plan.gd` (`PLAN_MAPS=elysium`), потом `python tools/gen/plan_overlay.py` → `shots/plans/elysium_ground.png`, `elysium_roof.png`.
+- Снимки: `SHOT_MAP=elysium` в `tools/qa/shot_level.gd` (виды `garden`, `promenade`, `room`, `roof`, `terrace`, `stair`, `bridge`, `island`, `obs`, `obs_up`, `edge` — вниз с края, `outside`, `above`).
 - Боты (2026-10-28): «хрюкалка», двое, 60 с со спавнов — 5 смертей у одного (прыжки через перила), ошибок нет. `--bot-idle` с `--test-spawn` на площадках лестниц, мосту, стыке диска и острова, зубцах газона, втором этаже обсерватории, краю террасы — все стоят, пол везде.
 - Подъём ботом по лестницам не проверен (все лестницы не вдоль оси z, а `--bot-vault` бегает только вдоль z); уклон 27° — меньше, чем у киллхауса (31°), по которым бот поднимался.
 - Вживую не играна.

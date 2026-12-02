@@ -50,8 +50,8 @@
   барабана.
 
 **Как сделано:**
-- **Модель:** `tools/make_striker_blockout.py` → `prefabs/weapons/striker_blockout.tscn`; фигурные детали —
-  `tools/make_parts.gd` (`--parts`; `PARTS_ONLY=striker`). Группы: `Body` (`Striker` / `Bulldog`),
+- **Модель:** `tools/gen/make_striker_blockout.py` → `prefabs/weapons/striker_blockout.tscn`; фигурные детали —
+  `tools/gen/make_parts.gd` (`--parts`; `PARTS_ONLY=striker`). Группы: `Body` (`Striker` / `Bulldog`),
   `Body/Striker/Stock` (`Extended` / `Folded`); общие `Drum` (ось — начало узла, 12 гнёзд спереди и сзади,
   ключ завода) и `Shell` (патрон в окне).
 - **Барабан:** `WeaponView` — узел `Drum` поворачивается на 30° за 0.08 с после выстрела (`flash`) и когда
@@ -65,11 +65,11 @@
   набивается до конца, потом левый — снаряд за снарядом (`WeaponSim._reload_ticks` = один такт для
   `reload_single`; `reload_progress_right/left` — тот барабан, что набивается). 12 + 12 из пустых — 9.2 с.
   Набивает правое копыто (`loads_right_hand`), левый барабан — оно же, через экран.
-- **Проверено:** профили (`tools/shot_model.gd`, `striker*`), от первого лица — бедро, механика, сложенный
-  приклад, Bulldog, акимбо, кадры заряжания (`tools/shot_fp.gd`, `striker_*`); бот-тест `striker` (T1 —
+- **Проверено:** профили (`tools/qa/shot_model.gd`, `striker*`), от первого лица — бедро, механика, сложенный
+  приклад, Bulldog, акимбо, кадры заряжания (`tools/qa/shot_fp.gd`, `striker_*`); бот-тест `striker` (T1 —
   комплектация, T2 — акимбо Bulldog с «Руками-Хрюками», лаг 40 мс, T3 — сложенный приклад): ошибок нет,
   клиенты видят `striker`, реконсиляций 11–13, `akimbo_left_shots` 64, `akimbo_drops` 5. Заряжание правой
-  рукой — кадры от первого лица и третье лицо (`tools/shot.gd`, `SHOT_WEAPON=13`), бот-тест повторён (чисто).
+  рукой — кадры от первого лица и третье лицо (`tools/qa/shot.gd`, `SHOT_WEAPON=13`), бот-тест повторён (чисто).
   Не проверено: вживую (ощущение, баланс), экран сборки. От первого лица снаряд уходит за нижний край кадра
   (копыто ныряет в карман ниже вида — так с 2026-11-07, не трогал): в кадре видно наклон ствола и смену рук, а
   не сам патрон.

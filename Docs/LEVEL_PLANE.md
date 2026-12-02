@@ -11,7 +11,7 @@
 | Что | Где (`vibe-of-duty-p/`) |
 |---|---|
 | **Сцена — правит владелец в редакторе:** техника, груз, мебель (`Props`), спавны, окружение, солнце, `Scenery`, `LevelMood`, `World` | `prefabs/levels/plane.tscn` |
-| Каркас — генерируется, руками не править: палубы, перегородки трюма, шпангоуты брюха, лестницы, иллюминаторы, двери, рампа, крыло, оперение, лампы | `tools/make_plane_map.py` → `prefabs/levels/plane_shell.tscn` (общие куски — `tools/level_gen.py`) |
+| Каркас — генерируется, руками не править: палубы, перегородки трюма, шпангоуты брюха, лестницы, иллюминаторы, двери, рампа, крыло, оперение, лампы | `tools/gen/make_plane_map.py` → `prefabs/levels/plane_shell.tscn` (общие куски — `tools/gen/level_gen.py`) |
 | Облака, полёт | `scripts/game/sky_scenery.gd` (`SkyScenery`); море — `sea_*` в `assets/shaders/sky_clouds.gdshader` |
 | День в стиле PSX | узел `LevelMood` (`scripts/game/level_mood.gd`) |
 | Крен, съезжающий груз, раздавливание | узел `Bank` (`scripts/game/plane_bank.gd`, `PlaneBank`); незакреплённый груз — узлы `LooseCargo` (`scripts/game/loose_cargo.gd`) под `Props` |
@@ -78,7 +78,7 @@
 
 ## Проверка
 
-- Скриншоты: `SHOT_MAP=plane` для `tools/shot_level.gd`. Виды: `hold_fwd`, `tank`, `heli`, `hold_aft`, `ramp`, `belly`, `deck`, `troop`, `cockpit`, `outside`. GPU ~10–14 мс.
+- Скриншоты: `SHOT_MAP=plane` для `tools/qa/shot_level.gd`. Виды: `hold_fwd`, `tank`, `heli`, `hold_aft`, `ramp`, `belly`, `deck`, `troop`, `cockpit`, `outside`. GPU ~10–14 мс.
 - Боты (`--test-spawn`): ходят по всем трём палубам, через люки в брюхо и из него, через проёмы перегородок; застреваний и смертей нет.
 - Крен: `SHOT_BANK=73` (−10.7°, съехало всё, включая танк) или `SHOT_BANK=105` (+7.6°) у `shot_level` — снимок крена и груза на этот момент. Боты: `--test-spawn=-3.6,0.05,-9` (между танком и левым бортом) — на крене 67 с бота раздавило (`crushed` в статистике сводки); без него за 110 с смертей нет; предсказание — 5 исправлений за бой с раздавливанием.
 - Сетка ботов (`BotNav`) следует за `LooseCargo`: новый незакреплённый груз — под `LooseCargo`, иначе сетка о его съезде не узнает. Подножие правой лестницы десантной палубы (z 25) в 0.5 м от перегородки (25.5) — сетка заходит на рампу сбоку; ботов выручает прыжок при застревании.

@@ -4,7 +4,7 @@
 # plays each style exactly once and meets different kits every time. PARALLEL matches side by side (own ports), the
 # stats into one folder.
 #   bash tools/bots_matrix.sh SECONDS SKILL [PARALLEL]      (default: 180 average 2)
-#   python tools/stats_report.py stats/bots/matrix_<skill>_<date> --bots
+#   python tools/gen/stats_report.py stats/bots/matrix_<skill>_<date> --bots
 # HARDCORE=1 - the "Хардкор" mode (the folder gets _hardcore).
 set -u
 SECS=${1:-180}; SKILL=${2:-average}; PAR=${3:-2}
@@ -28,4 +28,4 @@ for ((i = 0; i < N; i += PAR)); do
 	done
 	wait
 done
-echo "done: python tools/stats_report.py \"$(cygpath -w "$OUT")\" --bots"
+echo "done: python tools/gen/stats_report.py \"$(cygpath -w "$OUT")\" --bots"

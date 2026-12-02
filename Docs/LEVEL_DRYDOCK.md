@@ -9,7 +9,7 @@
 | Что | Где (`vibe-of-duty-p/`) |
 |---|---|
 | **Сцена — правит владелец в редакторе:** контейнеры, ящики, хлам в доке (`Props`), спавны, луна (`Sun`), `LevelMood`, `Crane`, `Flood`, `World` | `prefabs/levels/drydock.tscn` |
-| Каркас — генерируется, руками не править: земля, док, лодки, здания, лёд, край карты, фон, лампы, торпеда | `tools/make_drydock_map.py` → `prefabs/levels/drydock_shell.tscn` (общие куски — `tools/level_gen.py`) |
+| Каркас — генерируется, руками не править: земля, док, лодки, здания, лёд, край карты, фон, лампы, торпеда | `tools/gen/make_drydock_map.py` → `prefabs/levels/drydock_shell.tscn` (общие куски — `tools/gen/level_gen.py`) |
 | Шлюз: вода по часам, маячки, утопление, тонкий лёд | `scripts/game/dock_flood.gd` (`DockFlood`) |
 | Торпеда на кран-балке | `scripts/game/crane_bridge.gd` (тот же `CraneBridge`, что на небоскрёбе; группа `TorpedoLoad`) |
 | Звёзды и сияние | `scripts/game/aurora.gd`, `assets/shaders/aurora.gdshader` |
@@ -51,7 +51,7 @@
 
 ## Проверка
 
-- Проходимость: `tools/dock_walk_test.gd` (`--tool=dock_walk_test`): спавны стоят на полу, обход сетки 0.5 м от цеха пешком, без прыжков и перелезания, доходит до всех мест и спавнов, торпеда едет.
-- Снимки: `SHOT_MAP=drydock` в `tools/shot_level.gd`, план: `PLAN_MAPS=drydock` в `tools/shot_plan.gd`.
+- Проходимость: `tools/qa/dock_walk_test.gd` (`--tool=dock_walk_test`): спавны стоят на полу, обход сетки 0.5 м от цеха пешком, без прыжков и перелезания, доходит до всех мест и спавнов, торпеда едет.
+- Снимки: `SHOT_MAP=drydock` в `tools/qa/shot_level.gd`, план: `PLAN_MAPS=drydock` в `tools/qa/shot_plan.gd`.
 - Боты (2026-11-07): `--bot-idle` с `--test-spawn` на дне дока — за 62 с 10 утоплений; в полынье — утопление сразу; в полосе торпеды — смертей нет. Двое `--bot-aim` 30 с — ошибок скриптов нет. GPU на `shot_level` 11–14 мс.
 - Вживую не играна. Не проверено: темп на 4 игроках (карта может оказаться велика), кемперство у люков, хватает ли времени уйти со дна.

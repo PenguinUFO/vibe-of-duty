@@ -47,10 +47,14 @@
 - Godot 4.7.2: `C:\Users\mestr\Documents\Godot\Godot_v4.7.2.exe`. Корень репозитория — `vibe-of-duty/`, проект
   Godot — `vibe-of-duty-p/` (`res://`).
 - Сцены только в `prefabs/`, скрипты только в `scripts/`.
+- Инструменты в `tools/`: `qa/` — рантайм-инструменты Godot (`run_tool.tscn` и `shot_*`, `*_test.gd`,
+  `bench.gd`, `ttk_calc.gd`; запускаются через `run_tool` и `bash tools/test.sh`, `bots*.sh` — раннеры
+  в корне `tools/`); `gen/` — офлайн-генераторы и отчёты (питон: блокауты, каркасы карт, `level_gen.py`,
+  статистика; Godot `-s`: `make_parts.gd`, `make_ak_mag.gd`); `placement/` — сцены расстановки.
 - Тестовые запуски (боты, `--server`, `--join`, `--training`) не пишут `settings.cfg`; после проверок профиль
   игрока должен остаться нетронутым.
 - Поезд, самолёт, небоскрёб, киллхаус, Гигацерковь: каркас (`prefabs/levels/<карта>_shell.tscn`) генерирует
-  `tools/make_<карта>_map.py` (самолёт, небоскрёб, киллхаус, Гигацерковь — через общий `tools/level_gen.py`) —
+  `tools/gen/make_<карта>_map.py` (самолёт, небоскрёб, киллхаус, Гигацерковь — через общий `tools/gen/level_gen.py`) —
   правки каркаса только в скрипте; мебель, спавны и окружение — в `prefabs/levels/<карта>.tscn`, её правит
   владелец в редакторе. Перед работой с картой — её `Docs/LEVEL_*.md`. Остальные карты правятся как сцены.
 - Решения владельца (не менять без спроса): Forward+ на Vulkan (D3D12 давал рваные кадры); крен камеры в
@@ -83,8 +87,8 @@
   оружие ИИ восстановил по документам и культуре, поэтому оно может отличаться от реального.
 - Баланс оружия — отчёты тестов в `Docs/balance/` (TTK ботами: `ttk_<дата>.md`; живые плейтесты, архетипы
   игроков, любимое против эффективного оружия: `playtest_<дата>.md`). Живые бои: сервер пишет статистику
-  (попадания, убийства с TTK, жизни, матчи) в `user://stats/*.jsonl`, отчёт — `tools/stats_report.py`,
-  тепловые карты — `tools/stats_heatmap.py` (`Docs/STATS.md`).
+  (попадания, убийства с TTK, жизни, матчи) в `user://stats/*.jsonl`, отчёт — `tools/gen/stats_report.py`,
+  тепловые карты — `tools/gen/stats_heatmap.py` (`Docs/STATS.md`).
 - Режимов три: «Бойня» (каждый за себя, своя сборка), «Бойня рандом» (владелец, 2026-11-09) и «Командная
   бойня» (владелец, 2026-11-10). Выбираются списком «Режим» в «Создать игру» (запоминается) и хостом в лобби.
 - «Командная бойня» (`Game.teams`) — ТДМ под добор ботами, своя сборка. Решения владельца (2026-11-10): 4 на
@@ -158,7 +162,7 @@
 
 Начинать с этого документа; код читать только нужный файл. **Не открывать:** `.godot/` (кэш), `Builds/`,
 `shots/`, `assets/animations/` (неиспользуемые FBX), большие сцены `prefabs/levels/train_shell.tscn`
-(сгенерирован, правит `tools/make_train_map.py`), `train.tscn` и `course.tscn`,
+(сгенерирован, правит `tools/gen/make_train_map.py`), `train.tscn` и `course.tscn`,
 `prefabs/weapons/ak_*_mesh.tres`. Для числа или имени — `grep`, а не чтение файла целиком.
 
 | Что нужно | Где (`vibe-of-duty-p/scripts/`) |
@@ -174,20 +178,20 @@
 | Граната — **сначала `Docs/LOADOUT.md`, «Граната»** | снаряд — `weapons/grenade.gd`, сеть и урон — `weapons/grenades.gd`, вылет — `PlayerWeapons.grenade_launch`, поза броска — `Mannequin.throw_curve`, от первого лица — `FirstPersonArms`, значок — `ui/hud_grenade.gd`, числа — `weapons.cfg` `[grenade]` |
 | Боты для тестов | `player/player_bots.gd` |
 | «Командная бойня»: команды, счёт, свой-чужой | правила и счёт — `autoload/game.gd` (`teams`, `team_scores`, `friendly_fire`); команды и перенос хостом — `autoload/lobby.gd` (`teams`, `server_move`), колонки — `ui/lobby_menu.gd`; урон по своим, спавн, команда зашедшего в матч — `net/world.gd` (`server_join_team`, `look_of`); команда игрока — `PlayerBase.team`, `is_teammate`; цвета — `Mannequin.Look`, `apply_look`; добор ботами — `net/bot_launcher.gd` (`sync`), места и бот / человек — `autoload/net.gd` (`_identify`); HUD — `ui/game_hud.gd` |
-| Боты-архетипы, навигация ботов — **`Docs/BOTS.md`** | `player/player_bots.gd` (`_bot_arch_cmd`), `player/bot_profiles.gd`, путь по карте — `player/bot_nav.gd` (проверка сетки — `../tools/nav_test.gd`), боты в игре хоста — `net/bot_launcher.gd`; карта `prefabs/levels/field.tscn`; запуск `../tools/bots.sh`, `../tools/bots_matrix.sh`, отчёт `stats_report.py --bots` |
-| Статистика боёв, режим «Бойня рандом» — **`Docs/STATS.md`** | `net/match_stats.gd`, `net/random_weapons.gd`; раздел «Тестирование» — `ui/host_panel.gd`; отчёт — `../tools/stats_report.py`, тепловые карты — `../tools/stats_heatmap.py` |
+| Боты-архетипы, навигация ботов — **`Docs/BOTS.md`** | `player/player_bots.gd` (`_bot_arch_cmd`), `player/bot_profiles.gd`, путь по карте — `player/bot_nav.gd` (проверка сетки — `../tools/qa/nav_test.gd`), боты в игре хоста — `net/bot_launcher.gd`; карта `prefabs/levels/field.tscn`; запуск `../tools/bots.sh`, `../tools/bots_matrix.sh`, отчёт `stats_report.py --bots` |
+| Статистика боёв, режим «Бойня рандом» — **`Docs/STATS.md`** | `net/match_stats.gd`, `net/random_weapons.gd`; раздел «Тестирование» — `ui/host_panel.gd`; отчёт — `../tools/gen/stats_report.py`, тепловые карты — `../tools/gen/stats_heatmap.py` |
 | Константы и все переменные игрока | `player/player_base.gd` |
 | Тело, анимация, рэгдолл | `player/mannequin.gd` (~960 строк), `player/player_visual.gd`, `player/ragdoll.gd`, `player/first_person_arms.gd` |
 | Матч, карты, аргументы запуска | `autoload/game.gd`; цикл матча — `net/world.gd`; лобби и голосование — `autoload/lobby.gd`, экран — `ui/lobby_menu.gd` |
 | Меню, настройки, тема | `ui/main_menu.gd`, `ui/pause_menu.gd`, `ui/build_menu.gd`, `ui/*_panel.gd`, `ui/kid_mode_entry.gd`, `autoload/settings.gd`, `ui/ui_theme.gd` |
-| Карта поезда: планировка, спавны, свет, падение — **сначала `Docs/LEVEL_TRAIN.md`** | `../tools/make_train_map.py` (каркас), `../prefabs/levels/train.tscn` (мебель, спавны), `game/train_props.gd`, `game/train_scenery.gd` |
-| Карты самолёта и небоскрёба — **сначала `Docs/LEVEL_PLANE.md` / `Docs/LEVEL_TOWER.md`** | крен и груз самолёта — `game/plane_bank.gd`, `game/loose_cargo.gd`; кран небоскрёба с коридором — `game/crane_bridge.gd`; `../tools/make_plane_map.py`, `../tools/make_tower_map.py`, `../tools/level_gen.py` (каркасы), `../prefabs/levels/plane.tscn`, `tower.tscn` (груз, спавны), облака — `game/sky_scenery.gd`, свой день / ночь — `game/level_mood.gd` |
-| Карта киллхауса — **сначала `Docs/LEVEL_KILLHOUSE.md`** | `../tools/make_killhouse_map.py` (каркас), `../prefabs/levels/killhouse.tscn` (укрытия, спавны, точки дня), смена дня и ночи за матч — `game/day_cycle.gd` |
-| Карта «Чернобыль» — **сначала `Docs/LEVEL_CHERNOBYL.md`** | `../tools/trace_chernobyl_plan.py` (план → `chernobyl_plan.json`), `../tools/make_chernobyl_map.py` (каркас), `../prefabs/levels/chernobyl.tscn` (спавны, статуя, снег), статуя свиньи — `game/pig_statue.gd`, снег — `game/snowfall.gd` |
-| Карта «Элизиум» — **сначала `Docs/LEVEL_ELYSIUM.md`** | `../tools/make_elysium_map.py` (каркас), `../prefabs/levels/elysium.tscn` (укрытия, спавны, солнце) |
-| Карта «Сухой док» — **сначала `Docs/LEVEL_DRYDOCK.md`** | `../tools/make_drydock_map.py` (каркас), `../prefabs/levels/drydock.tscn` (контейнеры, спавны, луна), шлюз — `game/dock_flood.gd`, сияние — `game/aurora.gd`, торпеда — `game/crane_bridge.gd`, проверка — `../tools/dock_walk_test.gd` |
-| Карта «Гигацерковь» — **сначала `Docs/LEVEL_GIGACHURCH.md`** (там правило правки каркаса) | `../tools/make_gigachurch_map.py` (каркас + витраж + мостки), `../prefabs/levels/gigachurch.tscn` (реквизит, спавны, роза, эфир `OnAir`), сверка каркаса со сценой — `../tools/_compare_shell.py` |
-| Карта «Карусель» (станция-кольцо) и гравитация к оси — **сначала `Docs/LEVEL_STATION.md`** | `game/gravity.gd` (`Gravity`: верх и кадр по позиции), `game/ring_gravity.gd`, `game/station_sky.gd`, `../tools/make_station_map.py` (каркас), `../prefabs/levels/station.tscn`, проверка — `../tools/ring_hit_test.gd` |
+| Карта поезда: планировка, спавны, свет, падение — **сначала `Docs/LEVEL_TRAIN.md`** | `../tools/gen/make_train_map.py` (каркас), `../prefabs/levels/train.tscn` (мебель, спавны), `game/train_props.gd`, `game/train_scenery.gd` |
+| Карты самолёта и небоскрёба — **сначала `Docs/LEVEL_PLANE.md` / `Docs/LEVEL_TOWER.md`** | крен и груз самолёта — `game/plane_bank.gd`, `game/loose_cargo.gd`; кран небоскрёба с коридором — `game/crane_bridge.gd`; `../tools/gen/make_plane_map.py`, `../tools/gen/make_tower_map.py`, `../tools/gen/level_gen.py` (каркасы), `../prefabs/levels/plane.tscn`, `tower.tscn` (груз, спавны), облака — `game/sky_scenery.gd`, свой день / ночь — `game/level_mood.gd` |
+| Карта киллхауса — **сначала `Docs/LEVEL_KILLHOUSE.md`** | `../tools/gen/make_killhouse_map.py` (каркас), `../prefabs/levels/killhouse.tscn` (укрытия, спавны, точки дня), смена дня и ночи за матч — `game/day_cycle.gd` |
+| Карта «Чернобыль» — **сначала `Docs/LEVEL_CHERNOBYL.md`** | `../tools/gen/trace_chernobyl_plan.py` (план → `chernobyl_plan.json`), `../tools/gen/make_chernobyl_map.py` (каркас), `../prefabs/levels/chernobyl.tscn` (спавны, статуя, снег), статуя свиньи — `game/pig_statue.gd`, снег — `game/snowfall.gd` |
+| Карта «Элизиум» — **сначала `Docs/LEVEL_ELYSIUM.md`** | `../tools/gen/make_elysium_map.py` (каркас), `../prefabs/levels/elysium.tscn` (укрытия, спавны, солнце) |
+| Карта «Сухой док» — **сначала `Docs/LEVEL_DRYDOCK.md`** | `../tools/gen/make_drydock_map.py` (каркас), `../prefabs/levels/drydock.tscn` (контейнеры, спавны, луна), шлюз — `game/dock_flood.gd`, сияние — `game/aurora.gd`, торпеда — `game/crane_bridge.gd`, проверка — `../tools/qa/dock_walk_test.gd` |
+| Карта «Гигацерковь» — **сначала `Docs/LEVEL_GIGACHURCH.md`** (там правило правки каркаса) | `../tools/gen/make_gigachurch_map.py` (каркас + витраж + мостки), `../prefabs/levels/gigachurch.tscn` (реквизит, спавны, роза, эфир `OnAir`), сверка каркаса со сценой — `../tools/gen/_compare_shell.py` |
+| Карта «Карусель» (станция-кольцо) и гравитация к оси — **сначала `Docs/LEVEL_STATION.md`** | `game/gravity.gd` (`Gravity`: верх и кадр по позиции), `game/ring_gravity.gd`, `game/station_sky.gd`, `../tools/gen/make_station_map.py` (каркас), `../prefabs/levels/station.tscn`, проверка — `../tools/qa/ring_hit_test.gd` |
 | Палитра, свет и стиль PSX, пейзаж поезда | `game/palette.gd`, `game/mood.gd`, `game/train_scenery.gd`; текстура блоков — `game/block.gd` |
 
 ## Что не проверено вживую

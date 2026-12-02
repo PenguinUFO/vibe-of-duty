@@ -5,3 +5,10 @@ shots/
 Builds/
 models_incoming/
 vibe-of-duty-p/tools/placement/.cache/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Game session logs (stats_report.py / stats_heatmap.py read these from disk)
+stats/

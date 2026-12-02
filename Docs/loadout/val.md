@@ -32,8 +32,8 @@
   `07`, длины — из масштаба 0.63 мм на пиксель.
 
 **Как сделано:**
-- **Модель:** `tools/make_val_blockout.py` → `prefabs/weapons/val_blockout.tscn`; фигурные детали —
-  `tools/make_parts.gd` (`--parts`; `PARTS_ONLY=val` — только меши Вала). Группы: `Barrel` (`Can` / `Short`, у
+- **Модель:** `tools/gen/make_val_blockout.py` → `prefabs/weapons/val_blockout.tscn`; фигурные детали —
+  `tools/gen/make_parts.gd` (`--parts`; `PARTS_ONLY=val` — только меши Вала). Группы: `Barrel` (`Can` / `Short`, у
   каждого свои цевьё и прицельные), `Stock` (`Wire` с рукояткой Вала / `Wood` со своей), `Mags` (`Val_Mag_20`
   / `10` / `30`). Деревянный приклад — пять профилей вокруг двух окон: у профиля нет отверстий. `Bolt` — рама
   в окне справа, `Handle` — рукоятка в окне.
@@ -42,9 +42,9 @@
 - **ПО на кронштейне:** `SightModels._po(true)` (`"po_side"`), кронштейн — `_kobra_mount`, повторяет «Кобру»
   АК в размерах Вала.
 - **Модули** — `weapons.cfg` `[val.*]`, геометрия — `WeaponDB.MODULE_GEOMETRY`.
-- **Проверено:** профили (`tools/shot_model.gd`, `val*`), от первого лица — бедро, механика, ПО, короткий
-  ствол (`tools/shot_fp.gd`, `val_*`), крупный план кронштейна (`tools/shot_sight.gd`, `val_po`), экран сборки
-  (`tools/shot_ui.gd`, `build_engineer_val`); бот-тест `val`: V1 — комплектация, V2 — короткий ствол, дерево,
+- **Проверено:** профили (`tools/qa/shot_model.gd`, `val*`), от первого лица — бедро, механика, ПО, короткий
+  ствол (`tools/qa/shot_fp.gd`, `val_*`), крупный план кронштейна (`tools/qa/shot_sight.gd`, `val_po`), экран сборки
+  (`tools/qa/shot_ui.gd`, `build_engineer_val`); бот-тест `val`: V1 — комплектация, V2 — короткий ствол, дерево,
   ПО, магазин 10, у второго лаг 40 мс: 5:5, клиенты видят `val`, реконсиляций 14 / 12, ошибок нет. Вживую не
   проверено: ощущение, баланс, перезарядка; кадры перезарядки смотрел только на 60%.
 

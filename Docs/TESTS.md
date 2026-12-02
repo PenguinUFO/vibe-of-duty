@@ -12,7 +12,7 @@
 (проверка краёв карты ботом). Боты: `--bot`, `--bot-aim`, `--bot-melee`, `--bot-course`, `--bot-targets`,
 `--bot-ttk=Target20m` (одна мишень в тело, время убийств в `ttk_ms`/`ttk_kills`/`ttk_shots`; карта
 `--training=ttk` — тестовая, в меню нет: мишени `Target10m/20m/40m/80m` ровно на дистанции, `Dodge…m` кружат
-вокруг стрелка на том же радиусе с вилянием, сменой скорости и рывками, `tools/dodge_target.gd`),
+вокруг стрелка на том же радиусе с вилянием, сменой скорости и рывками, `tools/qa/dodge_target.gd`),
 `--bot-react=S` (бот целится туда, где мишень была S с назад, с упреждением по её тогдашней скорости),
 `--bot-recoil=0..1` (доля отдачи, которую боты гасят), `--bot-hip` (от бедра), `--dry-reserve` (каждая жизнь с
 пустым запасом; давать серверу и клиентам), `--bot-strafe` (стрейф по 1 с; `ttk_full_ms` — от подъёма мишени,
@@ -27,13 +27,13 @@
   `stats_report.py stats/bots --bots`; все комплектации × все стили —
   `bash tools/bots_matrix.sh [сек] [навык]`.
 - **Перезарядка акимбо по тактам** —
-  `Godot_v4.7.2.exe --headless --path vibe-of-duty-p res://tools/run_tool.tscn -- --tool=reload_check`
-  (`tools/reload_check.gd`): настоящий `WeaponSim` без ботов — сколько идёт перезарядка каждого акимбо-оружия
+  `Godot_v4.7.2.exe --headless --path vibe-of-duty-p res://tools/qa/run_tool.tscn -- --tool=reload_check`
+  (`tools/qa/reload_check.gd`): настоящий `WeaponSim` без ботов — сколько идёт перезарядка каждого акимбо-оружия
   и барабана, с какой секунды чья очередь (плашки HUD, какой ствол поднимается), патроны в магазинах по
   секундам и запас после. Ничего не пишет и не меняет.
 - **Калькулятор TTK** —
-  `Godot_v4.7.2.exe --headless --path vibe-of-duty-p res://tools/run_tool.tscn -- --tool=ttk_calc`
-  (`tools/ttk_calc.gd`): по `weapons.cfg` и комплектациям — попаданий до смерти и идеальное время убийства на
+  `Godot_v4.7.2.exe --headless --path vibe-of-duty-p res://tools/qa/run_tool.tscn -- --tool=ttk_calc`
+  (`tools/qa/ttk_calc.gd`): по `weapons.cfg` и комплектациям — попаданий до смерти и идеальное время убийства на
   5–80 м, тело и голова, 150 и 100 HP (хардкор), плюс таблица характеристик → `Docs/balance/ttk_calc.md`
   (перезаписывается). Те же числа, что в игре (`WeaponDB.make_def`), выстрелы по тикам как в `WeaponSim`;
   каждый выстрел попадает — нижняя граница.
@@ -60,9 +60,9 @@
 - Смотреть глазами (скриншоты, FPS, ощущение) — Windows-Godot владельца через управление экраном; дорого,
   только когда нужно.
 - Скриншоты — инструменты запускаются сценой-запускалкой, с автозагрузками (под `--script` скрипты игры не
-  компилируются): `Godot_v4.7.2.exe --path vibe-of-duty-p res://tools/run_tool.tscn -- --tool=shot_level` (в
+  компилируются): `Godot_v4.7.2.exe --path vibe-of-duty-p res://tools/qa/run_tool.tscn -- --tool=shot_level` (в
   окне, не headless; переменные `SHOT_*` как раньше; `--tool` — тестовый запуск, профиль не пишется; стиль PSX
-  и тени — из настроек игрока). Инструменты: `tools/shot.gd`, `shot_fp.gd`, `shot_level.gd` (`SHOT_HOLES=N` —
+  и тени — из настроек игрока). Инструменты: `tools/qa/shot.gd`, `shot_fp.gd`, `shot_level.gd` (`SHOT_HOLES=N` —
   N выстрелов конусом из камеры, дыры от пуль), `shot_sight.gd` (оптика крупно с пяти сторон;
   `SHOT_CASE=pdw_compm` — один случай; `shot_fp.gd` в прицеле сужает поле зрения на зум прицела, как в игре),
   `shot_ui.gd` (панели меню на базовых 1280×720: размер и «DOES NOT FIT», если панель выше экрана;

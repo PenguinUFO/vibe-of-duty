@@ -36,13 +36,13 @@ const INTERMISSION_TIME := 10.0  # seconds between the end of a match and the ne
 # --summary=S (after S s print one [SUMMARY] line with this machine's results, then quit: compact output for tests),
 # --random-weapons (the "Бойня рандом" mode on a dedicated server), --teams (the "Командная бойня" mode there),
 # --stats (record MatchStats),
-# --tool=name (tools/run_tool.tscn runs tools/<name>.gd: screenshots with the autoloads).
+# --tool=name (tools/qa/run_tool.tscn runs tools/<name>.gd: screenshots with the autoloads).
 var dedicated := false
 var bot_mode := false
 var net_log := false
 var auto_join := ""
 var auto_training := ""   # --training=map: skip the menu, start that training map (e.g. --training=range)
-var tool_run := ""        # --tool=name: tools/run_tool.tscn runs tools/<name>.gd (shot_level etc.)
+var tool_run := ""        # --tool=name: tools/qa/run_tool.tscn runs tools/<name>.gd (shot_level etc.)
 var bot_vault := false     # --bot-vault: bots run back and forth over the test ledges (vault test)
 var test_spawn := Vector3.INF  # set by --bot-vault / --test-spawn=x,y,z: everybody spawns here
 var test_build: Array = []     # --build=part,part,...: the build bots play (PartDB ids, SLOTS order); native without it

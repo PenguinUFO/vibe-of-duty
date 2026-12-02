@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cpr1l748quiwk" path="res://scripts/net/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://prefabs/levels/block.tscn" id="2_block"]
 [ext_resource type="Script" path="res://scripts/game/target.gd" id="3_target"]
-[ext_resource type="Script" path="res://tools/dodge_target.gd" id="4_dodge"]
+[ext_resource type="Script" path="res://tools/qa/dodge_target.gd" id="4_dodge"]
 
 [node name="Ttk" type="Node3D"]
 

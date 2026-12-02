@@ -86,7 +86,7 @@ func _ready() -> void:
 		var picker := BuildPicker.new()
 		picker.world = self
 		add_child(picker)
-		Audio.stop_music()  # no soundtrack in a match (owner, 2026-10-31); music/game/ stays in the project
+		Audio.stop_music()  # no soundtrack in a match (owner, 2026-10-31); music wavs removed from the project (owner, 2026-12-02)
 		# Load everything the first shot / first opponent would otherwise load mid-match (a hitch).
 		WeaponDB.preload_scenes()
 		PlayerVisual.preload_scenes()
